@@ -4,7 +4,10 @@ use anchor_spl::{
     token::{transfer_checked, Mint, Token, TokenAccount, TransferChecked},
 };
 
-use crate::state::{Auction, House};
+use crate::{
+    constants::{AUCTION_SEED, HOUSE_SEED},
+    state::{Auction, House},
+};
 
 #[derive(Accounts)]
 pub struct InitializeAuction<'info> {
@@ -24,7 +27,7 @@ pub struct InitializeAuction<'info> {
     #[account(
         init,
         payer = seller,
-        seeds = [b"auction", nft_mint.key().as_ref(), seller.key().as_ref()],
+        seeds = [AUCTION_SEED, nft_mint.key().as_ref(), seller.key().as_ref()],
         bump,
         space = Auction::SPACE
     )]
@@ -39,7 +42,7 @@ pub struct InitializeAuction<'info> {
     )]
     pub vault: Account<'info, TokenAccount>,
 
-    #[account(seeds = [b"house", house.seed.to_le_bytes().as_ref()], bump = house.bump)]
+    #[account(seeds = [HOUSE_SEED, house.seed.to_le_bytes().as_ref()], bump = house.bump)]
     pub house: Account<'info, House>,
 
     pub associated_token_program: Program<'info, AssociatedToken>,

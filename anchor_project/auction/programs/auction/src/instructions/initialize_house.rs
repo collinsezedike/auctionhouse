@@ -1,6 +1,9 @@
 use anchor_lang::prelude::*;
 
-use crate::state::House;
+use crate::{
+    constants::{HOUSE_SEED, TREASURY_SEED},
+    state::House,
+};
 
 #[derive(Accounts)]
 #[instruction(seed: u64)]
@@ -11,13 +14,13 @@ pub struct InitializeHouse<'info> {
     #[account(
         init,
         payer = house_master,
-        seeds = [b"house", seed.to_le_bytes().as_ref()],
+        seeds = [HOUSE_SEED, seed.to_le_bytes().as_ref()],
         bump,
         space = House::SPACE
     )]
     pub house: Account<'info, House>,
 
-    #[account(seeds = [b"treasury", house.key().as_ref()], bump)]
+    #[account(seeds = [TREASURY_SEED, house.key().as_ref()], bump)]
     pub treasury: SystemAccount<'info>,
 
     pub system_program: Program<'info, System>,

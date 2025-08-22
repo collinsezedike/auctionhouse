@@ -3,7 +3,10 @@ use anchor_lang::{
     system_program::{transfer, Transfer},
 };
 
-use crate::state::{Auction, House, Ticket};
+use crate::{
+    constants::{AUCTION_SEED, HOUSE_SEED, TICKET_SEED, TREASURY_SEED},
+    state::{Auction, House, Ticket},
+};
 
 #[derive(Accounts)]
 pub struct BuyTicket<'info> {
@@ -12,7 +15,7 @@ pub struct BuyTicket<'info> {
 
     #[account(
         has_one = house, // @ return invalid house error here
-        seeds = [b"auction", auction.mint.key().as_ref(), auction.seller.key().as_ref()],
+        seeds = [AUCTION_SEED, auction.mint.key().as_ref(), auction.seller.key().as_ref()],
         bump = auction.bump
     )]
     pub auction: Account<'info, Auction>,
@@ -20,16 +23,16 @@ pub struct BuyTicket<'info> {
     #[account(
         init,
         payer = bidder,
-        seeds = [b"ticket", auction.key().as_ref(), bidder.key().as_ref()],
+        seeds = [TICKET_SEED, auction.key().as_ref(), bidder.key().as_ref()],
         bump,
         space = Ticket::SPACE
     )]
     pub ticket: Account<'info, Ticket>,
 
-    #[account(seeds = [b"house", house.seed.to_le_bytes().as_ref()], bump = house.bump)]
+    #[account(seeds = [HOUSE_SEED, house.seed.to_le_bytes().as_ref()], bump = house.bump)]
     pub house: Account<'info, House>,
 
-    #[account(seeds = [b"treasury", house.key().as_ref()], bump = house.treasury_bump)]
+    #[account(seeds = [TREASURY_SEED, house.key().as_ref()], bump = house.treasury_bump)]
     pub treasury: SystemAccount<'info>,
 
     pub system_program: Program<'info, System>,
