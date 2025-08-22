@@ -10,4 +10,7 @@ pub enum AuctionError {
 
     #[msg("Bid amount does not meet the minimum tick size increment")]
     BidIncrementTooSmall,
+
+    #[msg("The auction has already ended")]
+    AuctionEnded,
 }

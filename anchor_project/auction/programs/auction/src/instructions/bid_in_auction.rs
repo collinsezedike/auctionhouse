@@ -38,6 +38,13 @@ pub fn handler(ctx: Context<BidInAuction>, amount: u64) -> Result<()> {
     let ticket = &ctx.accounts.ticket;
     let auction = &mut ctx.accounts.auction;
 
+    // Check if auction has ended
+    let time_elasped = Clock::get()?.unix_timestamp - auction.created_at;
+    require!(
+        time_elasped < ctx.accounts.house.auction_duration,
+        AuctionError::AuctionEnded
+    );
+
     // 1. Bid amount checks
     match auction.highest_bid {
         // If no bid has been made previously, check if the bid amount is up to the starting bid

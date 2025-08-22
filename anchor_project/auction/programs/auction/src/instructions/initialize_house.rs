@@ -31,12 +31,14 @@ pub fn handler(
     seed: u64,
     ticket_price: u64,
     gratuity_pct: u16,
+    auction_duration: i64,
 ) -> Result<()> {
     ctx.accounts.house.set_inner(House {
         bump: ctx.bumps.house,
         treasury_bump: ctx.bumps.treasury,
-        ticket_price,
+        auction_duration,
         gratuity_pct,
+        ticket_price,
         seed,
     });
 

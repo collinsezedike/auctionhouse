@@ -45,6 +45,13 @@ pub fn handler(ctx: Context<BuyTicket>) -> Result<()> {
     let house = &ctx.accounts.house;
     let treasury = &ctx.accounts.treasury;
 
+    // Check if auction has ended
+    let time_elasped = Clock::get()?.unix_timestamp - ctx.accounts.auction.created_at;
+    require!(
+        time_elasped < house.auction_duration,
+        AuctionError::AuctionEnded
+    );
+
     // 1. Pay for ticket
     let cpi_program = ctx.accounts.system_program.to_account_info();
 
