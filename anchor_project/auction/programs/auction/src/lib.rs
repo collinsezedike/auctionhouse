@@ -19,7 +19,7 @@ pub mod auction {
         ctx: Context<InitializeHouse>,
         seed: u64,
         ticket_price: u64,
-        gratuity_pct: u16
+        gratuity_pct: u16,
     ) -> Result<()> {
         initialize_house::handler(ctx, seed, ticket_price, gratuity_pct)
     }
@@ -28,12 +28,16 @@ pub mod auction {
         ctx: Context<InitializeAuction>,
         duration: i64,
         start_bid: u64,
-        tick_size: u64
+        tick_size: u64,
     ) -> Result<()> {
         initialize_auction::handler(ctx, duration, start_bid, tick_size)
     }
 
     pub fn buy_ticket(ctx: Context<BuyTicket>) -> Result<()> {
         buy_ticket::handler(ctx)
+    }
+
+    pub fn bid_in_auction(ctx: Context<BidInAuction>, amount: u64) -> Result<()> {
+        bid_in_auction::handler(ctx, amount)
     }
 }

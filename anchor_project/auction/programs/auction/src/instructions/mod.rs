@@ -1,7 +1,9 @@
+pub mod bid_in_auction;
 pub mod buy_ticket;
 pub mod initialize_auction;
 pub mod initialize_house;
 
+pub use bid_in_auction::*;
 pub use buy_ticket::*;
 pub use initialize_auction::*;
 pub use initialize_house::*;

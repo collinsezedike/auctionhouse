@@ -1,10 +1,10 @@
 use anchor_lang::prelude::*;
 use anchor_spl::{
     associated_token::AssociatedToken,
-    token::{ transfer_checked, Mint, Token, TokenAccount, TransferChecked },
+    token::{transfer_checked, Mint, Token, TokenAccount, TransferChecked},
 };
 
-use crate::state::{ Auction, House };
+use crate::state::{Auction, House};
 
 #[derive(Accounts)]
 pub struct InitializeAuction<'info> {
@@ -53,7 +53,7 @@ pub fn handler(
     ctx: Context<InitializeAuction>,
     duration: i64,
     start_bid: u64,
-    tick_size: u64
+    tick_size: u64,
 ) -> Result<()> {
     let auction = &mut ctx.accounts.auction;
     let nft_mint = &ctx.accounts.nft_mint;
