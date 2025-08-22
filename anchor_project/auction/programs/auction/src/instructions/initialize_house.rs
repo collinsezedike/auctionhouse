@@ -27,7 +27,7 @@ pub fn handler(
     ctx: Context<InitializeHouse>,
     seed: u64,
     ticket_price: u64,
-    gratuity_pct: u16
+    gratuity_pct: u16,
 ) -> Result<()> {
     ctx.accounts.house.set_inner(House {
         bump: ctx.bumps.house,
