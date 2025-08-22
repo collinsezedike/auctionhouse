@@ -5,6 +5,7 @@ use anchor_lang::{
 
 use crate::{
     constants::{AUCTION_SEED, HOUSE_SEED, TICKET_SEED, TREASURY_SEED},
+    error::AuctionError,
     state::{Auction, House, Ticket},
 };
 
@@ -14,7 +15,7 @@ pub struct BuyTicket<'info> {
     pub bidder: Signer<'info>,
 
     #[account(
-        has_one = house, // @ return invalid house error here
+        has_one = house @ AuctionError::InvalidHouse,
         seeds = [AUCTION_SEED, auction.mint.key().as_ref(), auction.seller.key().as_ref()],
         bump = auction.bump
     )]

@@ -5,6 +5,7 @@ use anchor_lang::{
 
 use crate::{
     constants::{AUCTION_SEED, HOUSE_SEED, TICKET_SEED},
+    error::AuctionError,
     state::{Auction, House, Ticket},
 };
 
@@ -15,7 +16,7 @@ pub struct BidInAuction<'info> {
 
     #[account(
         mut,
-        has_one = house, // @ return invalid house error here
+        has_one = house @ AuctionError::InvalidHouse,
         seeds = [AUCTION_SEED, auction.mint.key().as_ref(), auction.seller.key().as_ref()],
         bump = auction.bump
     )]
@@ -23,7 +24,7 @@ pub struct BidInAuction<'info> {
 
     #[account(
         mut,
-        has_one = house, // @ return invalid house error here
+        has_one = house @ AuctionError::InvalidHouse,
         seeds = [TICKET_SEED, auction.key().as_ref(), bidder.key().as_ref()],
         bump = ticket.bump,
     )]
@@ -40,9 +41,15 @@ pub fn handler(ctx: Context<BidInAuction>, amount: u64) -> Result<()> {
     // 1. Bid amount checks
     match auction.highest_bid {
         // If no bid has been made previously, check if the bid amount is up to the starting bid
-        None => assert!(amount >= auction.start_bid),
+        None => require!(
+            amount >= auction.start_bid,
+            AuctionError::BidBelowStartingBid
+        ),
         // Otherwise, check if the bid amount is greater than the highest bid by at least the tick size
-        Some(last_bid) => assert!(amount >= last_bid + auction.tick_size),
+        Some(last_bid) => require!(
+            amount >= last_bid + auction.tick_size,
+            AuctionError::BidIncrementTooSmall
+        ),
     }
 
     // 2. Update the auction account

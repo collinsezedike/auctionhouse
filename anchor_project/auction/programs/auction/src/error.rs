@@ -1,7 +1,13 @@
 use anchor_lang::prelude::*;
 
 #[error_code]
-pub enum ErrorCode {
-    #[msg("Custom error message")]
-    CustomError,
+pub enum AuctionError {
+    #[msg("Invalid house account provided")]
+    InvalidHouse,
+
+    #[msg("Bid amount is below the auction's starting bid")]
+    BidBelowStartingBid,
+
+    #[msg("Bid amount does not meet the minimum tick size increment")]
+    BidIncrementTooSmall,
 }
