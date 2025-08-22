@@ -1,7 +1,7 @@
 pub mod auction;
-pub mod bid;
 pub mod house;
+pub mod ticket;
 
 pub use auction::*;
-pub use bid::*;
 pub use house::*;
+pub use ticket::*;

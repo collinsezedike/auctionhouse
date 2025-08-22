@@ -3,7 +3,7 @@ use anchor_lang::{
     system_program::{transfer, Transfer},
 };
 
-use crate::state::{Auction, Bid, House};
+use crate::state::{Auction, House, Ticket};
 
 #[derive(Accounts)]
 pub struct BuyTicket<'info> {
@@ -11,6 +11,7 @@ pub struct BuyTicket<'info> {
     pub bidder: Signer<'info>,
 
     #[account(
+        has_one = house, // @ return invalid house error here
         seeds = [b"auction", auction.mint.key().as_ref(), auction.seller.key().as_ref()],
         bump = auction.bump
     )]
@@ -19,11 +20,11 @@ pub struct BuyTicket<'info> {
     #[account(
         init,
         payer = bidder,
-        seeds = [b"bid", auction.key().as_ref(), bidder.key().as_ref()],
+        seeds = [b"ticket", auction.key().as_ref(), bidder.key().as_ref()],
         bump,
-        space = Bid::SPACE
+        space = Ticket::SPACE
     )]
-    pub bid: Account<'info, Bid>,
+    pub ticket: Account<'info, Ticket>,
 
     #[account(seeds = [b"house", house.seed.to_le_bytes().as_ref()], bump = house.bump)]
     pub house: Account<'info, House>,
@@ -35,7 +36,7 @@ pub struct BuyTicket<'info> {
 }
 
 pub fn handler(ctx: Context<BuyTicket>) -> Result<()> {
-    let bid = &mut ctx.accounts.bid;
+    let ticket = &mut ctx.accounts.ticket;
     let bidder = &ctx.accounts.bidder;
     let house = &ctx.accounts.house;
     let treasury = &ctx.accounts.treasury;
@@ -53,9 +54,9 @@ pub fn handler(ctx: Context<BuyTicket>) -> Result<()> {
     transfer(cpi_ctx, house.ticket_price)?;
 
     // 2. Initialize Bid account
-    bid.set_inner(Bid {
-        bump: ctx.bumps.bid,
-        amount: 0,
+    ticket.set_inner(Ticket {
+        bump: ctx.bumps.ticket,
+        house: house.key(),
         bidder: bidder.key(),
     });
 
