@@ -8,6 +8,7 @@ pub struct Auction {
     pub min_bid: u64,
     pub tick_size: u64,
     pub mint: Pubkey,
+    pub house: Pubkey,
     pub seller: Pubkey,
     pub highest_bid: Option<u64>,
     pub highest_bidder: Option<Pubkey>,

@@ -1,10 +1,10 @@
 use anchor_lang::prelude::*;
 use anchor_spl::{
     associated_token::AssociatedToken,
-    token::{transfer_checked, Mint, Token, TokenAccount, TransferChecked},
+    token::{ transfer_checked, Mint, Token, TokenAccount, TransferChecked },
 };
 
-use crate::state::Auction;
+use crate::state::{ Auction, House };
 
 #[derive(Accounts)]
 pub struct InitializeAuction<'info> {
@@ -34,10 +34,13 @@ pub struct InitializeAuction<'info> {
         init,
         payer = seller,
         associated_token::mint = nft_mint,
-        associated_token::authority = auction,
+        associated_token::authority = house,
         associated_token::token_program = token_program
     )]
     pub vault: Account<'info, TokenAccount>,
+
+    #[account(seeds = [b"house", house.seed.to_le_bytes().as_ref()], bump = house.bump)]
+    pub house: Account<'info, House>,
 
     pub associated_token_program: Program<'info, AssociatedToken>,
 
@@ -50,11 +53,12 @@ pub fn handler(
     ctx: Context<InitializeAuction>,
     duration: i64,
     min_bid: u64,
-    tick_size: u64,
+    tick_size: u64
 ) -> Result<()> {
     let auction = &mut ctx.accounts.auction;
     let nft_mint = &ctx.accounts.nft_mint;
     let seller = &ctx.accounts.seller;
+    let house = &ctx.accounts.house;
     let vault = &ctx.accounts.vault;
     let seller_nft_ata = &ctx.accounts.seller_nft_ata;
 
@@ -65,6 +69,7 @@ pub fn handler(
         min_bid,
         tick_size,
         mint: nft_mint.key(),
+        house: house.key(),
         seller: seller.key(),
         highest_bid: None,
         highest_bidder: None,

@@ -15,11 +15,20 @@ declare_id!("8hTgE2LhjDmj7zyRDy3snJyipeBtX6HWztodZPSAxGhc");
 pub mod auction {
     use super::*;
 
+    pub fn initialize_house(
+        ctx: Context<InitializeHouse>,
+        seed: u64,
+        ticket_price: u64,
+        gratuity_pct: u16
+    ) -> Result<()> {
+        initialize_house::handler(ctx, seed, ticket_price, gratuity_pct)
+    }
+
     pub fn initialize_auction(
         ctx: Context<InitializeAuction>,
         duration: i64,
         min_bid: u64,
-        tick_size: u64,
+        tick_size: u64
     ) -> Result<()> {
         initialize_auction::handler(ctx, duration, min_bid, tick_size)
     }
