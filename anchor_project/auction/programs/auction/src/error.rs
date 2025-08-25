@@ -17,6 +17,9 @@ pub enum AuctionError {
     #[msg("The auction has not ended")]
     AuctionNotEnded,
 
-    #[msg("Only the highest bidder can settle this auction.")]
+    #[msg("Only the highest bidder can settle this auction")]
     NotHighestBidder,
+
+    #[msg("Cannot withdraw an auction that already has active bids")]
+    AuctionHasBids,
 }

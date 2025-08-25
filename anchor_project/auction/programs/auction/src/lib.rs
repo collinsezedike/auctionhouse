@@ -44,4 +44,8 @@ pub mod auction {
     pub fn settle_auction(ctx: Context<SettleAuction>) -> Result<()> {
         _settle_auction(ctx)
     }
+
+    pub fn withdraw_auction(ctx: Context<WithdrawAuction>) -> Result<()> {
+        _withdraw_auction(ctx)
+    }
 }
