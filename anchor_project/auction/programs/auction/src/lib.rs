@@ -40,4 +40,8 @@ pub mod auction {
     pub fn bid_in_auction(ctx: Context<BidInAuction>, amount: u64) -> Result<()> {
         _bid_in_auction(ctx, amount)
     }
+
+    pub fn settle_auction(ctx: Context<SettleAuction>) -> Result<()> {
+        _settle_auction(ctx)
+    }
 }
