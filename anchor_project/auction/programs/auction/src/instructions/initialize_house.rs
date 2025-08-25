@@ -5,6 +5,25 @@ use crate::{
     state::House,
 };
 
+pub fn _initialize_house(
+    ctx: Context<InitializeHouse>,
+    seed: u64,
+    ticket_price: u64,
+    gratuity_pct: u16,
+    auction_duration: i64,
+) -> Result<()> {
+    ctx.accounts.house.set_inner(House {
+        bump: ctx.bumps.house,
+        treasury_bump: ctx.bumps.treasury,
+        auction_duration,
+        gratuity_pct,
+        ticket_price,
+        seed,
+    });
+
+    Ok(())
+}
+
 #[derive(Accounts)]
 #[instruction(seed: u64)]
 pub struct InitializeHouse<'info> {
@@ -24,23 +43,4 @@ pub struct InitializeHouse<'info> {
     pub treasury: SystemAccount<'info>,
 
     pub system_program: Program<'info, System>,
-}
-
-pub fn handler(
-    ctx: Context<InitializeHouse>,
-    seed: u64,
-    ticket_price: u64,
-    gratuity_pct: u16,
-    auction_duration: i64,
-) -> Result<()> {
-    ctx.accounts.house.set_inner(House {
-        bump: ctx.bumps.house,
-        treasury_bump: ctx.bumps.treasury,
-        auction_duration,
-        gratuity_pct,
-        ticket_price,
-        seed,
-    });
-
-    Ok(())
 }

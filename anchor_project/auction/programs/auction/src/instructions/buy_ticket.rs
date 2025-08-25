@@ -9,37 +9,7 @@ use crate::{
     state::{Auction, House, Ticket},
 };
 
-#[derive(Accounts)]
-pub struct BuyTicket<'info> {
-    #[account(mut)]
-    pub bidder: Signer<'info>,
-
-    #[account(
-        has_one = house @ AuctionError::InvalidHouse,
-        seeds = [AUCTION_SEED, auction.mint.key().as_ref(), auction.seller.key().as_ref()],
-        bump = auction.bump
-    )]
-    pub auction: Account<'info, Auction>,
-
-    #[account(
-        init,
-        payer = bidder,
-        seeds = [TICKET_SEED, auction.key().as_ref(), bidder.key().as_ref()],
-        bump,
-        space = Ticket::SPACE
-    )]
-    pub ticket: Account<'info, Ticket>,
-
-    #[account(seeds = [HOUSE_SEED, house.seed.to_le_bytes().as_ref()], bump = house.bump)]
-    pub house: Account<'info, House>,
-
-    #[account(seeds = [TREASURY_SEED, house.key().as_ref()], bump = house.treasury_bump)]
-    pub treasury: SystemAccount<'info>,
-
-    pub system_program: Program<'info, System>,
-}
-
-pub fn handler(ctx: Context<BuyTicket>) -> Result<()> {
+pub fn _buy_ticket(ctx: Context<BuyTicket>) -> Result<()> {
     let ticket = &mut ctx.accounts.ticket;
     let bidder = &ctx.accounts.bidder;
     let house = &ctx.accounts.house;
@@ -72,4 +42,34 @@ pub fn handler(ctx: Context<BuyTicket>) -> Result<()> {
     });
 
     Ok(())
+}
+
+#[derive(Accounts)]
+pub struct BuyTicket<'info> {
+    #[account(mut)]
+    pub bidder: Signer<'info>,
+
+    #[account(
+        has_one = house @ AuctionError::InvalidHouse,
+        seeds = [AUCTION_SEED, auction.mint.key().as_ref(), auction.seller.key().as_ref()],
+        bump = auction.bump
+    )]
+    pub auction: Account<'info, Auction>,
+
+    #[account(
+        init,
+        payer = bidder,
+        seeds = [TICKET_SEED, auction.key().as_ref(), bidder.key().as_ref()],
+        bump,
+        space = Ticket::SPACE
+    )]
+    pub ticket: Account<'info, Ticket>,
+
+    #[account(seeds = [HOUSE_SEED, house.seed.to_le_bytes().as_ref()], bump = house.bump)]
+    pub house: Account<'info, House>,
+
+    #[account(seeds = [TREASURY_SEED, house.key().as_ref()], bump = house.treasury_bump)]
+    pub treasury: SystemAccount<'info>,
+
+    pub system_program: Program<'info, System>,
 }
