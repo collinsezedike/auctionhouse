@@ -27,10 +27,10 @@ pub mod auction {
 
     pub fn initialize_auction(
         ctx: Context<InitializeAuction>,
-        start_bid: u64,
+        opening_bid: u64,
         tick_size: u64,
     ) -> Result<()> {
-        initialize_auction::handler(ctx, start_bid, tick_size)
+        initialize_auction::handler(ctx, opening_bid, tick_size)
     }
 
     pub fn buy_ticket(ctx: Context<BuyTicket>) -> Result<()> {

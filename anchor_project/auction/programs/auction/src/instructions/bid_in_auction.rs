@@ -49,7 +49,7 @@ pub fn handler(ctx: Context<BidInAuction>, amount: u64) -> Result<()> {
     match auction.highest_bid {
         // If no bid has been made previously, check if the bid amount is up to the starting bid
         None => require!(
-            amount >= auction.start_bid,
+            amount >= auction.opening_bid,
             AuctionError::BidBelowStartingBid
         ),
         // Otherwise, check if the bid amount is greater than the highest bid by at least the tick size

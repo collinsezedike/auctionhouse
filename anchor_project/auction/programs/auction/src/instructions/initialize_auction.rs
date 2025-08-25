@@ -52,7 +52,7 @@ pub struct InitializeAuction<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn handler(ctx: Context<InitializeAuction>, start_bid: u64, tick_size: u64) -> Result<()> {
+pub fn handler(ctx: Context<InitializeAuction>, opening_bid: u64, tick_size: u64) -> Result<()> {
     let auction = &mut ctx.accounts.auction;
     let nft_mint = &ctx.accounts.nft_mint;
     let seller = &ctx.accounts.seller;
@@ -63,7 +63,7 @@ pub fn handler(ctx: Context<InitializeAuction>, start_bid: u64, tick_size: u64) 
     // 1. Initialize Auction account
     auction.set_inner(Auction {
         bump: ctx.bumps.auction,
-        start_bid,
+        opening_bid,
         tick_size,
         created_at: Clock::get()?.unix_timestamp,
         mint: nft_mint.key(),
