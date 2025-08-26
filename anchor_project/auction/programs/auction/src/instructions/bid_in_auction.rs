@@ -55,7 +55,6 @@ pub struct BidInAuction<'info> {
     pub auction: Account<'info, Auction>,
 
     #[account(
-        mut,
         has_one = house @ AuctionError::InvalidHouse,
         seeds = [TICKET_SEED, auction.key().as_ref(), bidder.key().as_ref()],
         bump = ticket.bump,
