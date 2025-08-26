@@ -3,8 +3,20 @@ import { Program } from "@coral-xyz/anchor";
 import { Auction } from "../target/types/auction";
 
 import { Keypair, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import { getAssociatedTokenAddress } from "@solana/spl-token";
 import { SYSTEM_PROGRAM_ID } from "@coral-xyz/anchor/dist/cjs/native/system";
-import { generateAndAirdropSigner, getHousePDA, getTreasury } from "./helpers";
+import {
+	ASSOCIATED_PROGRAM_ID,
+	TOKEN_PROGRAM_ID,
+} from "@coral-xyz/anchor/dist/cjs/utils/token";
+
+import {
+	createAndMintNFTToUser,
+	generateAndAirdropSigner,
+	getAuctionPDA,
+	getHousePDA,
+	getTreasury,
+} from "./helpers";
 
 describe("auction", () => {
 	// Configure the client to use the local cluster
@@ -14,22 +26,40 @@ describe("auction", () => {
 	const program = anchor.workspace.auction as Program<Auction>;
 
 	let houseMaster: Keypair;
+	let seller: Keypair;
 
 	let house: PublicKey;
 	let treasury: PublicKey;
 
+	let nftMint: PublicKey;
+	let auction: PublicKey;
+	let sellerNftAta: PublicKey;
+	let vault: PublicKey;
+
 	const houseSeed = new anchor.BN(Math.floor(Math.random() * 10_000_000_000));
-	const ticketPrice = new anchor.BN(0.01 * LAMPORTS_PER_SOL);
+	const ticketPrice = new anchor.BN(0.001 * LAMPORTS_PER_SOL);
 	const auctionDuration = new anchor.BN(86_400); // 1 day in seconds
 	const gratuityPct = 2000; // 20%
+	const openingBid = new anchor.BN(1 * LAMPORTS_PER_SOL);
+	const tickSize = new anchor.BN(0.5 * LAMPORTS_PER_SOL);
 
 	before(async () => {
 		// Generate Signers
 		houseMaster = await generateAndAirdropSigner(provider);
+		seller = await generateAndAirdropSigner(provider);
+
+		nftMint = await createAndMintNFTToUser(provider, seller.publicKey);
 
 		// Derive PDAs
 		house = getHousePDA(houseSeed);
 		treasury = getTreasury(house);
+		auction = getAuctionPDA(nftMint, seller.publicKey);
+
+		vault = await getAssociatedTokenAddress(nftMint, house, true);
+		sellerNftAta = await getAssociatedTokenAddress(
+			nftMint,
+			seller.publicKey
+		);
 	});
 
 	it("Should initialize an auction house", async () => {
@@ -47,6 +77,25 @@ describe("auction", () => {
 				systemProgram: SYSTEM_PROGRAM_ID,
 			})
 			.signers([houseMaster])
+			.rpc();
+		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
+	});
+
+	it("Should initialize an auction", async () => {
+		const tx = await program.methods
+			.initializeAuction(openingBid, tickSize)
+			.accountsStrict({
+				seller: seller.publicKey,
+				sellerNftAta,
+				nftMint,
+				auction,
+				house,
+				vault,
+				associatedTokenProgram: ASSOCIATED_PROGRAM_ID,
+				tokenProgram: TOKEN_PROGRAM_ID,
+				systemProgram: SYSTEM_PROGRAM_ID,
+			})
+			.signers([seller])
 			.rpc();
 		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
 	});
