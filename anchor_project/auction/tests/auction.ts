@@ -15,6 +15,7 @@ import {
 	generateAndAirdropSigner,
 	getAuctionPDA,
 	getHousePDA,
+	getTicketPDA,
 	getTreasury,
 } from "./helpers";
 
@@ -27,14 +28,16 @@ describe("auction", () => {
 
 	let houseMaster: Keypair;
 	let seller: Keypair;
+	let bidder: Keypair;
 
 	let house: PublicKey;
 	let treasury: PublicKey;
 
 	let nftMint: PublicKey;
 	let auction: PublicKey;
-	let sellerNftAta: PublicKey;
+	let ticket: PublicKey;
 	let vault: PublicKey;
+	let sellerNftAta: PublicKey;
 
 	const houseSeed = new anchor.BN(Math.floor(Math.random() * 10_000_000_000));
 	const ticketPrice = new anchor.BN(0.001 * LAMPORTS_PER_SOL);
@@ -47,6 +50,7 @@ describe("auction", () => {
 		// Generate Signers
 		houseMaster = await generateAndAirdropSigner(provider);
 		seller = await generateAndAirdropSigner(provider);
+		bidder = await generateAndAirdropSigner(provider);
 
 		nftMint = await createAndMintNFTToUser(provider, seller.publicKey);
 
@@ -54,6 +58,7 @@ describe("auction", () => {
 		house = getHousePDA(houseSeed);
 		treasury = getTreasury(house);
 		auction = getAuctionPDA(nftMint, seller.publicKey);
+		ticket = getTicketPDA(auction, bidder.publicKey);
 
 		vault = await getAssociatedTokenAddress(nftMint, house, true);
 		sellerNftAta = await getAssociatedTokenAddress(
@@ -96,6 +101,37 @@ describe("auction", () => {
 				systemProgram: SYSTEM_PROGRAM_ID,
 			})
 			.signers([seller])
+			.rpc();
+		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
+	});
+
+	it("Should buy a ticket", async () => {
+		const tx = await program.methods
+			.buyTicket()
+			.accountsStrict({
+				bidder: bidder.publicKey,
+				ticket,
+				auction,
+				house,
+				treasury,
+				systemProgram: SYSTEM_PROGRAM_ID,
+			})
+			.signers([bidder])
+			.rpc();
+		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
+	});
+
+	it("Should bid in an auction", async () => {
+		const amountToBid = openingBid;
+		const tx = await program.methods
+			.bidInAuction(amountToBid)
+			.accountsStrict({
+				bidder: bidder.publicKey,
+				ticket,
+				auction,
+				house,
+			})
+			.signers([bidder])
 			.rpc();
 		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
 	});

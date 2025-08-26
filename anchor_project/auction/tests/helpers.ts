@@ -87,3 +87,11 @@ export function getAuctionPDA(
 	);
 	return auctionPDA;
 }
+
+export function getTicketPDA(auction: PublicKey, bidder: PublicKey): PublicKey {
+	const [ticketPDA] = PublicKey.findProgramAddressSync(
+		[Buffer.from("ticket"), auction.toBuffer(), bidder.toBuffer()],
+		programId
+	);
+	return ticketPDA;
+}
