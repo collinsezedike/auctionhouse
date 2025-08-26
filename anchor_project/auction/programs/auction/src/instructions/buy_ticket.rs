@@ -34,7 +34,7 @@ pub fn _buy_ticket(ctx: Context<BuyTicket>) -> Result<()> {
 
     transfer(cpi_ctx, house.ticket_price)?;
 
-    // 2. Initialize Bid account
+    // 2. Initialize ticket account
     ticket.set_inner(Ticket {
         bump: ctx.bumps.ticket,
         house: house.key(),
