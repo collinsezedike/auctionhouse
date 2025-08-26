@@ -10,13 +10,14 @@ use anchor_spl::{
 };
 
 use crate::{
-    constants::{AUCTION_SEED, HOUSE_SEED, TREASURY_SEED},
+    constants::{AUCTION_SEED, HOUSE_SEED, TICKET_SEED, TREASURY_SEED},
     error::AuctionError,
-    state::{Auction, House},
+    state::{Auction, House, Ticket},
 };
 
 pub fn _settle_auction(ctx: Context<SettleAuction>) -> Result<()> {
     let buyer = &ctx.accounts.buyer;
+    let ticket = &ctx.accounts.ticket;
     let nft_mint = &ctx.accounts.nft_mint;
     let buyer_nft_ata = &ctx.accounts.buyer_nft_ata;
     let seller = &ctx.accounts.seller;
@@ -35,9 +36,9 @@ pub fn _settle_auction(ctx: Context<SettleAuction>) -> Result<()> {
         AuctionError::AuctionNotEnded
     );
 
-    // Check if the buyer is the highest bidder
+    // Check if the buyer's ticket is the highest bidder
     require!(
-        Some(buyer.key()) == auction.highest_bidder,
+        Some(ticket.key()) == auction.highest_bidder,
         AuctionError::NotHighestBidder
     );
 
@@ -101,8 +102,16 @@ pub struct SettleAuction<'info> {
     pub buyer: Signer<'info>,
 
     #[account(mut)]
-    /// CHECK: This is safe
+    /// CHECK: This is the NFT seller and will be validated in the seeds constraint
     pub seller: UncheckedAccount<'info>,
+
+    #[account(
+        mut,
+        close = buyer,
+        seeds = [TICKET_SEED, auction.key().as_ref(), buyer.key().as_ref()],
+        bump = ticket.bump
+    )]
+    pub ticket: Account<'info, Ticket>,
 
     pub nft_mint: Account<'info, Mint>,
 
