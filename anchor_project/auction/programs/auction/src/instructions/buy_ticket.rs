@@ -68,7 +68,7 @@ pub struct BuyTicket<'info> {
     #[account(seeds = [HOUSE_SEED, house.seed.to_le_bytes().as_ref()], bump = house.bump)]
     pub house: Account<'info, House>,
 
-    #[account(seeds = [TREASURY_SEED, house.key().as_ref()], bump = house.treasury_bump)]
+    #[account(mut, seeds = [TREASURY_SEED, house.key().as_ref()], bump = house.treasury_bump)]
     pub treasury: SystemAccount<'info>,
 
     pub system_program: Program<'info, System>,
