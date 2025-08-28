@@ -3,7 +3,7 @@ import { Program } from "@coral-xyz/anchor";
 import { Auction } from "../target/types/auction";
 
 import { Keypair, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
-import { getAssociatedTokenAddress } from "@solana/spl-token";
+import { getAccount, getAssociatedTokenAddress } from "@solana/spl-token";
 import { SYSTEM_PROGRAM_ID } from "@coral-xyz/anchor/dist/cjs/native/system";
 import {
 	ASSOCIATED_PROGRAM_ID,
@@ -19,11 +19,11 @@ import {
 	getTreasury,
 } from "./helpers";
 
+const { expect } = require("chai");
+
 describe("auction", () => {
-	// Configure the client to use the local cluster
 	const provider = anchor.AnchorProvider.env();
 	anchor.setProvider(provider);
-
 	const program = anchor.workspace.auction as Program<Auction>;
 
 	let houseMaster: Keypair;
@@ -72,8 +72,8 @@ describe("auction", () => {
 		);
 	});
 
-	it("Should initialize an auction house", async () => {
-		const tx = await program.methods
+	it("initializes an auction house", async () => {
+		await program.methods
 			.initializeHouse(
 				houseSeed,
 				ticketPrice,
@@ -88,11 +88,16 @@ describe("auction", () => {
 			})
 			.signers([houseMaster])
 			.rpc();
-		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
+
+		const houseAccount = await program.account.house.fetch(house);
+		expect(houseAccount.ticketPrice.toNumber()).to.eq(
+			ticketPrice.toNumber()
+		);
+		expect(houseAccount.gratuityPct).to.eq(gratuityPct);
 	});
 
-	it("Should initialize an auction", async () => {
-		const tx = await program.methods
+	it("initializes an auction", async () => {
+		await program.methods
 			.initializeAuction(openingBid, tickSize)
 			.accountsStrict({
 				seller: seller.publicKey,
@@ -107,11 +112,22 @@ describe("auction", () => {
 			})
 			.signers([seller])
 			.rpc();
-		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
+
+		const auctionAccount = await program.account.auction.fetch(auction);
+		expect(auctionAccount.seller.toBase58()).to.eq(
+			seller.publicKey.toBase58()
+		);
+		expect(auctionAccount.openingBid.toNumber()).to.eq(
+			openingBid.toNumber()
+		);
 	});
 
-	it("Should buy a ticket", async () => {
-		const tx = await program.methods
+	it("buys a ticket", async () => {
+		const bidderBalanceBefore = await provider.connection.getBalance(
+			bidder.publicKey
+		);
+
+		await program.methods
 			.buyTicket()
 			.accountsStrict({
 				bidder: bidder.publicKey,
@@ -123,12 +139,22 @@ describe("auction", () => {
 			})
 			.signers([bidder])
 			.rpc();
-		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
+
+		const bidderBalanceAfter = await provider.connection.getBalance(
+			bidder.publicKey
+		);
+		expect(bidderBalanceAfter).to.be.lessThan(bidderBalanceBefore);
+
+		const ticketAccount = await program.account.ticket.fetch(ticket);
+		expect(ticketAccount.bidder.toBase58()).to.eq(
+			bidder.publicKey.toBase58()
+		);
 	});
 
-	it("Should bid in an auction", async () => {
+	it("bids in auction", async () => {
 		const amountToBid = openingBid;
-		const tx = await program.methods
+
+		await program.methods
 			.bidInAuction(amountToBid)
 			.accountsStrict({
 				bidder: bidder.publicKey,
@@ -138,15 +164,22 @@ describe("auction", () => {
 			})
 			.signers([bidder])
 			.rpc();
-		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
+
+		const auctionAccount = await program.account.auction.fetch(auction);
+		expect(auctionAccount.highestBid.toNumber()).to.eq(
+			amountToBid.toNumber()
+		);
+		expect(auctionAccount.highestBidder.toBase58()).to.eq(
+			ticket.toBase58()
+		);
 	});
 
-	it("Should settle an auction", async () => {
+	it("settles an auction", async () => {
 		await new Promise((resolve) =>
 			setTimeout(resolve, (auctionDuration.toNumber() + 2) * 1000)
-		); // Wait for extra 2 seconds (in milliseconds)
+		);
 
-		const tx = await program.methods
+		await program.methods
 			.settleAuction()
 			.accountsStrict({
 				buyer: bidder.publicKey,
@@ -164,10 +197,16 @@ describe("auction", () => {
 			})
 			.signers([bidder])
 			.rpc();
-		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
+
+		const buyerAtaAccount = await getAccount(
+			provider.connection,
+			buyerNftAta
+		);
+		expect(Number(buyerAtaAccount.amount)).to.eq(1); // NFT transferred
 	});
 
-	it("Should initialize a new auction", async () => {
+	it("withdraws auction after it ends", async () => {
+		// Reinitialize a new auction
 		nftMint = await createAndMintNFTToUser(provider, seller.publicKey);
 		auction = getAuctionPDA(nftMint, seller.publicKey);
 		vault = await getAssociatedTokenAddress(nftMint, house, true);
@@ -176,7 +215,7 @@ describe("auction", () => {
 			seller.publicKey
 		);
 
-		const tx = await program.methods
+		await program.methods
 			.initializeAuction(openingBid, tickSize)
 			.accountsStrict({
 				seller: seller.publicKey,
@@ -191,15 +230,14 @@ describe("auction", () => {
 			})
 			.signers([seller])
 			.rpc();
-		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
-	});
 
-	it("Should withdraw an auction after it has ended", async () => {
+		// Wait for the auction to end
 		await new Promise((resolve) =>
 			setTimeout(resolve, (auctionDuration.toNumber() + 2) * 1000)
-		); // Wait for extra 2 seconds (in milliseconds)
+		);
 
-		const tx = await program.methods
+		// Withdraw the auction
+		await program.methods
 			.withdrawAuction()
 			.accountsStrict({
 				seller: seller.publicKey,
@@ -215,6 +253,8 @@ describe("auction", () => {
 			})
 			.signers([seller])
 			.rpc();
-		console.log(`https://solscan.io/tx/${tx}?cluster=devnet`);
+
+		const auctionInfo = await provider.connection.getAccountInfo(auction);
+		expect(auctionInfo).to.be.null; // PDA closed
 	});
 });
