@@ -23,8 +23,12 @@ pub fn _withdraw_auction(ctx: Context<WithdrawAuction>) -> Result<()> {
     let house = &ctx.accounts.house;
     let vault = &ctx.accounts.vault;
 
-    let house_seed_bytes = house.seed.to_le_bytes();
-    let seeds = &[HOUSE_SEED, house_seed_bytes.as_ref(), &[house.bump]];
+    let seeds = &[
+        AUCTION_SEED,
+        nft_mint.to_account_info().key.as_ref(),
+        seller.to_account_info().key.as_ref(),
+        &[auction.bump],
+    ];
     let signer_seeds = &[&seeds[..]];
 
     // Check if auction has ended
@@ -44,7 +48,7 @@ pub fn _withdraw_auction(ctx: Context<WithdrawAuction>) -> Result<()> {
         from: vault.to_account_info(),
         mint: nft_mint.to_account_info(),
         to: seller_nft_ata.to_account_info(),
-        authority: house.to_account_info(),
+        authority: auction.to_account_info(),
     };
 
     let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer_seeds);
@@ -57,7 +61,7 @@ pub fn _withdraw_auction(ctx: Context<WithdrawAuction>) -> Result<()> {
     let cpi_accounts = CloseAccount {
         account: vault.to_account_info(),
         destination: seller.to_account_info(),
-        authority: house.to_account_info(),
+        authority: auction.to_account_info(),
     };
 
     let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer_seeds);
@@ -95,7 +99,7 @@ pub struct WithdrawAuction<'info> {
     #[account(
         mut,
         associated_token::mint = nft_mint,
-        associated_token::authority = house,
+        associated_token::authority = auction,
         associated_token::token_program = token_program
     )]
     pub vault: Account<'info, TokenAccount>,

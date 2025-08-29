@@ -79,7 +79,7 @@ pub struct InitializeAuction<'info> {
         init,
         payer = seller,
         associated_token::mint = nft_mint,
-        associated_token::authority = house,
+        associated_token::authority = auction,
         associated_token::token_program = token_program
     )]
     pub vault: Account<'info, TokenAccount>,
