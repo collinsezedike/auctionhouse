@@ -1,4 +1,7 @@
-use anchor_lang::prelude::*;
+use anchor_lang::{
+    prelude::*,
+    system_program::{transfer, Transfer},
+};
 use anchor_spl::{
     associated_token::AssociatedToken,
     token::{
@@ -66,6 +69,19 @@ pub fn _withdraw_auction(ctx: Context<WithdrawAuction>) -> Result<()> {
     close_account(cpi_ctx)?;
 
     // 3. Compensate the seller
+    let amount_realized = house.ticket_price * auction.tickets_sold;
+    let compensation_amount = (amount_realized * (house.gratuity_pct as u64)) / 10000;
+
+    let cpi_program = ctx.accounts.system_program.to_account_info();
+
+    let cpi_accounts = Transfer {
+        from: ctx.accounts.treasury.to_account_info(),
+        to: seller.to_account_info(),
+    };
+
+    let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer_seeds);
+
+    transfer(cpi_ctx, compensation_amount)?;
 
     Ok(())
 }

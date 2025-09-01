@@ -86,16 +86,19 @@ pub fn _settle_auction(ctx: Context<SettleAuction>) -> Result<()> {
     close_account(cpi_ctx)?;
 
     // 4. Compensate the buyer
-    // let cpi_program = ctx.accounts.system_program.to_account_info();
+    let amount_realized = house.ticket_price * auction.tickets_sold;
+    let compensation_amount = (amount_realized * (house.gratuity_pct as u64)) / 10000;
 
-    // let cpi_accounts = Transfer {
-    //     from: treasury.to_account_info(),
-    //     to: buyer.to_account_info(),
-    // };
+    let cpi_program = ctx.accounts.system_program.to_account_info();
 
-    // let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer_seeds);
+    let cpi_accounts = Transfer {
+        from: ctx.accounts.treasury.to_account_info(),
+        to: buyer.to_account_info(),
+    };
 
-    // transfer(cpi_ctx, house.)?;
+    let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer_seeds);
+
+    transfer(cpi_ctx, compensation_amount)?;
 
     Ok(())
 }
