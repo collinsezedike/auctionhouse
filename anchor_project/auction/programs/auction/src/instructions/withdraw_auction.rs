@@ -79,7 +79,14 @@ pub fn _withdraw_auction(ctx: Context<WithdrawAuction>) -> Result<()> {
         to: seller.to_account_info(),
     };
 
-    let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer_seeds);
+    let treasury_seeds = &[
+        TREASURY_SEED,
+        house.to_account_info().key.as_ref(),
+        &[house.treasury_bump],
+    ];
+    let treasury_signer_seeds = &[&treasury_seeds[..]];
+
+    let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, treasury_signer_seeds);
 
     transfer(cpi_ctx, compensation_amount)?;
 
@@ -120,7 +127,7 @@ pub struct WithdrawAuction<'info> {
     #[account(seeds = [HOUSE_SEED, house.seed.to_le_bytes().as_ref()], bump = house.bump)]
     pub house: Account<'info, House>,
 
-    #[account(seeds = [TREASURY_SEED, house.key().as_ref()], bump = house.treasury_bump)]
+    #[account(mut, seeds = [TREASURY_SEED, house.key().as_ref()], bump = house.treasury_bump)]
     pub treasury: SystemAccount<'info>,
 
     pub associated_token_program: Program<'info, AssociatedToken>,
