@@ -11,12 +11,13 @@ use crate::{
 
 pub fn _buy_ticket(ctx: Context<BuyTicket>) -> Result<()> {
     let ticket = &mut ctx.accounts.ticket;
+    let auction = &mut ctx.accounts.auction;
     let bidder = &ctx.accounts.bidder;
     let house = &ctx.accounts.house;
     let treasury = &ctx.accounts.treasury;
 
     // Check if auction has ended
-    let time_elasped = Clock::get()?.unix_timestamp - ctx.accounts.auction.created_at;
+    let time_elasped = Clock::get()?.unix_timestamp - auction.created_at;
     require!(
         time_elasped < house.auction_duration,
         AuctionError::AuctionEnded
@@ -40,6 +41,12 @@ pub fn _buy_ticket(ctx: Context<BuyTicket>) -> Result<()> {
         house: house.key(),
         bidder: bidder.key(),
     });
+
+    // 3. Increment the number of tickets sold
+    auction.tickets_sold = auction
+        .tickets_sold
+        .checked_add(1)
+        .ok_or(AuctionError::AuctionSoldOut)?;
 
     Ok(())
 }

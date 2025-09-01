@@ -5,6 +5,9 @@ pub enum AuctionError {
     #[msg("Invalid house account provided")]
     InvalidHouse,
 
+    #[msg("Maximum number of auction tickets sold already")]
+    AuctionSoldOut,
+
     #[msg("Bid amount is below the auction's starting bid")]
     BidBelowStartingBid,
 

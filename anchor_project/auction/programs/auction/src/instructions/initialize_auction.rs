@@ -24,6 +24,7 @@ pub fn _initialize_auction(
     // 1. Initialize Auction account
     auction.set_inner(Auction {
         bump: ctx.bumps.auction,
+        tickets_sold: 0,
         opening_bid,
         tick_size,
         created_at: Clock::get()?.unix_timestamp,

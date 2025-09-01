@@ -5,6 +5,7 @@ use anchor_lang::prelude::*;
 pub struct Auction {
     pub bump: u8,
     pub opening_bid: u64,
+    pub tickets_sold: u64,
     pub tick_size: u64,
     pub created_at: i64,
     pub mint: Pubkey,
