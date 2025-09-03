@@ -3,12 +3,19 @@ import { IDL, AuctionProgram } from '../types/program'
 import { clusterApiUrl, Connection, PublicKey, SystemProgram } from '@solana/web3.js'
 import { TOKEN_PROGRAM_ID } from '@solana/spl-token'
 
+const house_env = import.meta.env.VITE_HOUSE_ADDRESS
+const treasury_env = import.meta.env.VITE_TREASURY_ADDRESS
+
+if (!house_env?.trim() || !treasury_env?.trim()) {
+  throw Error('Missing environment variables')
+}
+
 const connection = new Connection(clusterApiUrl('devnet'), { commitment: 'confirmed' })
 export const program = new anchor.Program<AuctionProgram>(IDL, { connection })
 
 export const AUCTION_PROGRAM_ID = new PublicKey(program.programId)
-export const HOUSE_ADDRESS = new PublicKey('FMq72GWmHnsZo9Ap254GZTEDEdEGTuRZ6kPtb8rmeoxC')
-export const TREASURY_ADDRESS = new PublicKey('5m48mAxZHCirzeNYFbSuug7AENRZqJZSUN1CZn2ALqoH')
+export const HOUSE_ADDRESS = new PublicKey(house_env)
+export const TREASURY_ADDRESS = new PublicKey(treasury_env)
 
 export const SYSTEM_PROGRAM_ID = SystemProgram.programId
 export { TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID } from '@solana/spl-token'
