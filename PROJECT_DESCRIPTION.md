@@ -2,7 +2,7 @@
 
 **Deployed Frontend URL:** [https://auctionhouse-olive.vercel.app/](https://auctionhouse-olive.vercel.app/)
 
-**Solana Program ID:** 8hTgE2LhjDmj7zyRDy3snJyipeBtX6HWztodZPSAxGhc
+**Solana Program ID:** [8hTgE2LhjDmj7zyRDy3snJyipeBtX6HWztodZPSAxGhc](https://solscan.io/account/8hTgE2LhjDmj7zyRDy3snJyipeBtX6HWztodZPSAxGhc?cluster=devnet)
 
 ## Project Overview
 
@@ -133,56 +133,65 @@ pub struct Ticket {
 
 ### Test Coverage
 
-My testing strategy covers all major flows of the auction lifecycle as well as a variety of failure modes to ensure robustness. 
+My testing strategy covers all major flows of the auction lifecycle as well as a variety of failure modes to ensure robustness.
 
 **Happy Path Tests:**
 
--  House Initialization
-    -  Initializes Alice’s auction house with correct parameters.  
-    -  Initializes Bob’s auction house with correct parameters.  
+-   House Initialization
 
--  Auction Initialization
-    -  Successfully initializes an auction in an initialized house.
-    -  Stores correct seller, mint, house, opening bid, and tick size values.
+    -   Initializes Alice’s auction house with correct parameters.
+    -   Initializes Bob’s auction house with correct parameters.
 
--  Ticket Purchase
-    -  Bidder can successfully purchase a ticket for their own auction.
-    -  Bidder can successfully purchase a ticket for another user’s auction.
+-   Auction Initialization
 
--  Bidding
-    -  Highest bidder is updated correctly when bids are placed.
-    -  Tick size enforcement works correctly when increasing bids.
+    -   Successfully initializes an auction in an initialized house.
+    -   Stores correct seller, mint, house, opening bid, and tick size values.
 
--  Auction Settlement
-    -  Auction can be settled by the correct highest bidder after the auction ends.
-    -  NFT is transferred to the winning bidder.
+-   Ticket Purchase
 
--  Auction Withdrawal
-    -  Seller can successfully withdraw their NFT if no bids were placed after the auction ends.
+    -   Bidder can successfully purchase a ticket for their own auction.
+    -   Bidder can successfully purchase a ticket for another user’s auction.
+
+-   Bidding
+
+    -   Highest bidder is updated correctly when bids are placed.
+    -   Tick size enforcement works correctly when increasing bids.
+
+-   Auction Settlement
+
+    -   Auction can be settled by the correct highest bidder after the auction ends.
+    -   NFT is transferred to the winning bidder.
+
+-   Auction Withdrawal
+    -   Seller can successfully withdraw their NFT if no bids were placed after the auction ends.
 
 **Unhappy Path Tests:**
 
--  Auction Initialization Failures
-    -  Fails if trying to initialize an auction in an uninitialized house.
-    -  Fails if trying to auction an NFT that is already listed.
+-   Auction Initialization Failures
 
--  Ticket Purchase Failures
-    -  Fails if trying to buy a ticket after the auction has ended.
+    -   Fails if trying to initialize an auction in an uninitialized house.
+    -   Fails if trying to auction an NFT that is already listed.
 
--  Bidding Failures
-    -  Fails if bid is below the opening bid.
-    -  Fails if bid increment is smaller than tick size.
-    -  Fails if bidding without a ticket.
-    -  Fails if trying to bid in an ended auction.
+-   Ticket Purchase Failures
 
--  Settlement Failures
-    -  Fails if trying to settle before auction end.
-    -  Fails if non–highest bidder tries to settle.
+    -   Fails if trying to buy a ticket after the auction has ended.
 
--  Withdrawal Failures
-    -  Fails if trying to withdraw before auction end.
-    -  Fails if a non-seller attempts withdrawal.
-    -  Fails if attempting to withdraw an auction that has active bids.
+-   Bidding Failures
+
+    -   Fails if bid is below the opening bid.
+    -   Fails if bid increment is smaller than tick size.
+    -   Fails if bidding without a ticket.
+    -   Fails if trying to bid in an ended auction.
+
+-   Settlement Failures
+
+    -   Fails if trying to settle before auction end.
+    -   Fails if non–highest bidder tries to settle.
+
+-   Withdrawal Failures
+    -   Fails if trying to withdraw before auction end.
+    -   Fails if a non-seller attempts withdrawal.
+    -   Fails if attempting to withdraw an auction that has active bids.
 
 ### Running Tests
 
@@ -199,6 +208,6 @@ The house account and treasury PDA establish governance and revenue distribution
 
 For simplicity, features like royalties, multi-token payments, or complex fee splits were intentionally left out. These could be added as future improvements. The current implementation is lightweight, focused, and aims to clearly show an understanding of Solana program design patterns.
 
-At this stage, the frontend only implements auction initialization, ticket purchase and bidding, and auction withdrawal and settlement. It does not yet cover house initialization, which remain CLI/program-only operations.
+At this stage, the frontend only implements auction initialization, ticket purchase and bidding, and auction withdrawal and settlement. It does not yet cover house initialization, which remain CLI/program-only operations. This would be esposed to an admin-only dashboard, which is yet to be developed.
 
 Lastly, the tests will NOT pass on devnet. Only run the tests on localnet.
