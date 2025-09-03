@@ -95,7 +95,7 @@ export async function settleAuction(auction: string, nftMint: string, user: stri
   const auctionPubkey = new PublicKey(auction)
 
   const userTicket = getTicketAddress(auctionPubkey, userPubkey)
-  const vault = await getAssociatedTokenAddress(nftMintPubkey, HOUSE_ADDRESS, true)
+  const vault = await getAssociatedTokenAddress(nftMintPubkey, auctionPubkey, true)
   const buyerNftAta = await getAssociatedTokenAddress(nftMintPubkey, userPubkey)
 
   const tx = new Transaction().add(
@@ -126,7 +126,7 @@ export async function withdrawAuction(auction: string, nftMint: string, user: st
   const userPubkey = new PublicKey(user)
   const auctionPubkey = new PublicKey(auction)
 
-  const vault = await getAssociatedTokenAddress(nftMintPubkey, HOUSE_ADDRESS, true)
+  const vault = await getAssociatedTokenAddress(nftMintPubkey, auctionPubkey, true)
   const sellerNftAta = await getAssociatedTokenAddress(nftMintPubkey, userPubkey)
 
   const tx = new Transaction().add(

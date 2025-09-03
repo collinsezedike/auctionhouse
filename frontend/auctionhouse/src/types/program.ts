@@ -1244,7 +1244,7 @@ export const IDL = {
             seeds: [
               {
                 kind: 'account',
-                path: 'house',
+                path: 'auction',
               },
               {
                 kind: 'account',
@@ -1458,7 +1458,7 @@ export const IDL = {
             seeds: [
               {
                 kind: 'account',
-                path: 'house',
+                path: 'auction',
               },
               {
                 kind: 'account',
@@ -1496,6 +1496,7 @@ export const IDL = {
         },
         {
           name: 'treasury',
+          writable: true,
           pda: {
             seeds: [
               {
@@ -1590,7 +1591,7 @@ export const IDL = {
             seeds: [
               {
                 kind: 'account',
-                path: 'house',
+                path: 'auction',
               },
               {
                 kind: 'account',
@@ -1628,6 +1629,7 @@ export const IDL = {
         },
         {
           name: 'treasury',
+          writable: true,
           pda: {
             seeds: [
               {
@@ -1679,31 +1681,36 @@ export const IDL = {
     },
     {
       code: 6001,
+      name: 'AuctionSoldOut',
+      msg: 'Maximum number of auction tickets sold already',
+    },
+    {
+      code: 6002,
       name: 'BidBelowStartingBid',
       msg: "Bid amount is below the auction's starting bid",
     },
     {
-      code: 6002,
+      code: 6003,
       name: 'BidIncrementTooSmall',
       msg: 'Bid amount does not meet the minimum tick size increment',
     },
     {
-      code: 6003,
+      code: 6004,
       name: 'AuctionEnded',
       msg: 'The auction has already ended',
     },
     {
-      code: 6004,
+      code: 6005,
       name: 'AuctionNotEnded',
       msg: 'The auction has not ended',
     },
     {
-      code: 6005,
+      code: 6006,
       name: 'NotHighestBidder',
       msg: 'Only the highest bidder can settle this auction',
     },
     {
-      code: 6006,
+      code: 6007,
       name: 'AuctionHasBids',
       msg: 'Cannot withdraw an auction that already has active bids',
     },
@@ -1720,6 +1727,10 @@ export const IDL = {
           },
           {
             name: 'opening_bid',
+            type: 'u64',
+          },
+          {
+            name: 'tickets_sold',
             type: 'u64',
           },
           {

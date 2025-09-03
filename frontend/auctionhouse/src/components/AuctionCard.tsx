@@ -24,7 +24,7 @@ const AuctionCard: React.FC<AuctionCardProps> = ({ auction, onBuyTicket, onBid, 
     if (!publicKey) {
       return setIsHighestBidder(false)
     }
-    const highestBidderValue = await isUserHighestBidder(publicKey.toString(), publicKey.toString())
+    const highestBidderValue = await isUserHighestBidder(auction.address, publicKey.toString())
     setIsHighestBidder(highestBidderValue)
   }
   useEffect(() => {

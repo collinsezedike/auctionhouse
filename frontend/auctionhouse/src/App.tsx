@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useWalletModal } from '@solana/wallet-adapter-react-ui'
 import { useWallet } from '@solana/wallet-adapter-react'
+import { LAMPORTS_PER_SOL } from '@solana/web3.js'
 
 import Navigation from './components/Navigation'
 import AuctionsList from './components/AuctionsList'
@@ -38,9 +39,9 @@ function App() {
             seller: account.seller.toBase58(),
             highestBid: account.highestBid ? account.highestBid.toNumber() : null,
             highestBidder: account.highestBidder ? account.highestBidder.toBase58() : null,
-            endTime: account.createdAt.toNumber() + auctionDuration.toNumber(),
+            endTime: (account.createdAt.toNumber() + auctionDuration.toNumber()) * 1000 - Date.now(),
             status: 'ACTIVE' as AuctionStatus,
-            ticketPrice: ticketPrice.toNumber(),
+            ticketPrice: ticketPrice.toNumber() / LAMPORTS_PER_SOL,
             hasTicket: !userPublicKey ? false : await hasAuctionTicket(publicKey, userPublicKey),
           }
         }),
@@ -95,8 +96,8 @@ function App() {
     const { tx, auctionAddress } = await initializeAuction(
       auctionData.nftMint,
       userPublicKey.toString(),
-      auctionData.openingBid,
-      auctionData.tickSize,
+      auctionData.openingBid * LAMPORTS_PER_SOL,
+      auctionData.tickSize * LAMPORTS_PER_SOL,
     )
     tx.recentBlockhash = (await connection.getLatestBlockhash()).blockhash
     tx.feePayer = userPublicKey
@@ -114,15 +115,15 @@ function App() {
     const newAuction: Auction = {
       ...auctionData,
       address: auctionAddress,
-      highestBid: 0,
       status: AuctionStatus.ACTIVE,
       hasTicket: false,
+      highestBid: null,
       highestBidder: null,
-      endTime: Date.now() + auctionDuration.toNumber(),
+      endTime: Date.now() + auctionDuration.toNumber() * 1000,
       nftMint: auctionData.nftMint,
       ticketPrice: ticketPrice.toNumber(),
-      openingBid: 12,
-      tickSize: 12,
+      openingBid: auctionData.openingBid,
+      tickSize: auctionData.tickSize,
     }
 
     setAuctions((prev) => [newAuction, ...prev])
@@ -197,11 +198,7 @@ function App() {
     const signedTx = await signTransaction(tx)
     await connection.sendRawTransaction(signedTx.serialize())
 
-    setAuctions((prev) =>
-      prev.map((auction) =>
-        auction.address === auctionAddress ? { ...auction, status: AuctionStatus.SETTLED } : auction,
-      ),
-    )
+    setAuctions((prev) => prev.filter((auction) => auction.address !== auctionAddress))
   }
 
   const handleWithdrawAuction = async (auctionAddress: string, nftMint: string) => {
@@ -222,11 +219,7 @@ function App() {
     const signedTx = await signTransaction(tx)
     await connection.sendRawTransaction(signedTx.serialize())
 
-    setAuctions((prev) =>
-      prev.map((auction) =>
-        auction.address === auctionAddress ? { ...auction, status: AuctionStatus.WITHDRAWN } : auction,
-      ),
-    )
+    setAuctions((prev) => prev.filter((auction) => auction.address !== auctionAddress))
   }
 
   return (
