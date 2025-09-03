@@ -1,6 +1,6 @@
 # Project Description
 
-**Deployed Frontend URL:** [TODO: Link to your deployed frontend]
+**Deployed Frontend URL:** (https://auctionhouse-olive.vercel.app/)[https://auctionhouse-olive.vercel.app/]
 
 **Solana Program ID:** 8hTgE2LhjDmj7zyRDy3snJyipeBtX6HWztodZPSAxGhc
 
@@ -147,6 +147,82 @@ pub struct Ticket {
 -   Test 2: [Description of error scenario]
 -   ...
 
+Test Coverage
+
+Our testing strategy covers all major flows of the auction lifecycle as well as a variety of failure modes to ensure robustness.
+
+✅ Happy Path Tests
+
+House Initialization
+
+Initializes Alice’s auction house with correct parameters.
+
+Initializes Bob’s auction house with correct parameters.
+
+Auction Initialization
+
+Successfully initializes an auction in an initialized house.
+
+Stores correct seller, mint, house, opening bid, and tick size values.
+
+Ticket Purchase
+
+Bidder can successfully purchase a ticket for their own auction.
+
+Bidder can successfully purchase a ticket for another user’s auction.
+
+Bidding
+
+Highest bidder is updated correctly when bids are placed.
+
+Tick size enforcement works correctly when increasing bids.
+
+Auction Settlement
+
+Auction can be settled by the correct highest bidder after the auction ends.
+
+NFT is transferred to the winning bidder.
+
+Auction Withdrawal
+
+Seller can successfully withdraw their NFT if no bids were placed after the auction ends.
+
+❌ Unhappy Path Tests
+
+Auction Initialization Failures
+
+Fails if trying to initialize an auction in an uninitialized house.
+
+Fails if trying to auction an NFT that is already listed.
+
+Ticket Purchase Failures
+
+Fails if trying to buy a ticket after the auction has ended.
+
+Bidding Failures
+
+Fails if bid is below the opening bid.
+
+Fails if bid increment is smaller than tick size.
+
+Fails if bidding without a ticket.
+
+Fails if trying to bid in an ended auction.
+
+Settlement Failures
+
+Fails if trying to settle before auction end.
+
+Fails if non–highest bidder tries to settle.
+
+Withdrawal Failures
+
+Fails if trying to withdraw before auction end.
+
+Fails if a non-seller attempts withdrawal.
+
+Fails if attempting to withdraw an auction that has active bids.
+
 ### Running Tests
 
 ```bash
@@ -162,6 +238,6 @@ The house account and treasury PDA establish governance and revenue distribution
 
 For simplicity, features like royalties, multi-token payments, or complex fee splits were intentionally left out. These could be added as future improvements. The current implementation is lightweight, focused, and aims to clearly show an understanding of Solana program design patterns.
 
-At this stage, the frontend only implements auction initialization, ticket purchase, and bidding. It does not yet cover house initialization, auction withdrawal, or settlement, which remain CLI/program-only operations.
+At this stage, the frontend only implements auction initialization, ticket purchase and bidding, and auction withdrawal and settlement. It does not yet cover house initialization, which remain CLI/program-only operations.
 
-Lastly, the program does not cover the compensation/reward feature, yet.
+Lastly, the tests will NOT pass on devnet. Only run the tests on localnet.
