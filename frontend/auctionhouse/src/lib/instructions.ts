@@ -18,7 +18,7 @@ export async function initializeAuction(nftMint: string, user: string, openingBi
   const userPubkey = new PublicKey(user)
 
   const auction = getAuctionAddress(nftMintPubkey, userPubkey)
-  const vault = await getAssociatedTokenAddress(nftMintPubkey, HOUSE_ADDRESS, true)
+  const vault = await getAssociatedTokenAddress(nftMintPubkey, auction, true)
   const sellerNftAta = await getAssociatedTokenAddress(nftMintPubkey, userPubkey)
 
   const openingBidBN = new anchor.BN(openingBid)
