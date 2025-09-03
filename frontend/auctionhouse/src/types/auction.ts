@@ -6,17 +6,16 @@ export enum AuctionStatus {
 }
 
 export interface Auction {
-  id: string
-  nftMint: string
-  seller: string
   openingBid: number
+  ticketsSold: number
+  address: string
   tickSize: number
-  highestBid: number
+  nftMint: string
   endTime: number
   status: AuctionStatus
   ticketPrice: number
   hasTicket: boolean
+  seller: string
+  highestBid: number | null
   highestBidder: string | null
-  title: string
-  description: string
 }

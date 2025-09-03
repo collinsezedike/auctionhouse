@@ -1,83 +1,100 @@
-import React, { useState, useEffect } from 'react';
-import { Clock, Ticket, Gavel, User } from 'lucide-react';
-import { Auction, AuctionStatus } from '../types/auction';
+import React, { useState, useEffect } from 'react'
+import { BanknoteArrowUp, Clock, Gavel, RotateCcw, Ticket, User } from 'lucide-react'
+import { useWallet } from '@solana/wallet-adapter-react'
+
+import { Auction } from '../types/auction'
+import { isUserHighestBidder } from '../lib/helpers'
 
 interface AuctionCardProps {
-  auction: Auction;
-  onBuyTicket: (auctionId: string) => void;
-  onBid: (auctionId: string, bidAmount: number, bidder: string) => void;
+  auction: Auction
+  onBuyTicket: (auctionAddress: string) => void
+  onBid: (auctionAddress: string, bidAmount: number) => void
+  onSettle: (auctionAddress: string, nftMint: string) => void
+  onWithdraw: (auctionAddress: string, nftMint: string) => void
 }
 
-const AuctionCard: React.FC<AuctionCardProps> = ({ auction, onBuyTicket, onBid }) => {
-  const [bidAmount, setBidAmount] = useState<string>('');
-  const [timeRemaining, setTimeRemaining] = useState<string>('');
-  const [isExpired, setIsExpired] = useState(false);
+const AuctionCard: React.FC<AuctionCardProps> = ({ auction, onBuyTicket, onBid, onSettle, onWithdraw }) => {
+  const [bidAmount, setBidAmount] = useState<string>('')
+  const [isHighestBidder, setIsHighestBidder] = useState(false)
+  const [timeRemaining, setTimeRemaining] = useState<string>('')
+  const [isExpired, setIsExpired] = useState(false)
+  const { publicKey } = useWallet()
+
+  const checkHighestBidder = async () => {
+    if (!publicKey) {
+      return setIsHighestBidder(false)
+    }
+    const highestBidderValue = await isUserHighestBidder(publicKey.toString(), publicKey.toString())
+    setIsHighestBidder(highestBidderValue)
+  }
+  useEffect(() => {
+    checkHighestBidder()
+  }, [])
 
   useEffect(() => {
     const updateTimer = () => {
-      const now = Date.now();
-      const remaining = auction.endTime - now;
-      
-      if (remaining <= 0) {
-        setTimeRemaining('Ended');
-        setIsExpired(true);
-      } else {
-        const minutes = Math.floor(remaining / 60000);
-        const seconds = Math.floor((remaining % 60000) / 1000);
-        setTimeRemaining(`${minutes}:${seconds.toString().padStart(2, '0')}`);
-        setIsExpired(false);
-      }
-    };
+      const now = Date.now()
+      const remaining = auction.endTime - now
 
-    updateTimer();
-    const timer = setInterval(updateTimer, 1000);
-    
-    return () => clearInterval(timer);
-  }, [auction.endTime]);
+      if (remaining <= 0) {
+        setTimeRemaining('Ended')
+        setIsExpired(true)
+      } else {
+        const minutes = Math.floor(remaining / 60000)
+        const seconds = Math.floor((remaining % 60000) / 1000)
+        setTimeRemaining(`${minutes}:${seconds.toString().padStart(2, '0')}`)
+        setIsExpired(false)
+      }
+    }
+
+    updateTimer()
+    const timer = setInterval(updateTimer, 1000)
+
+    return () => clearInterval(timer)
+  }, [auction.endTime])
+
+  const minBidAmount = auction.highestBid ? auction.highestBid + auction.tickSize : auction.openingBid
 
   const handleBid = () => {
-    const amount = parseFloat(bidAmount);
-    if (amount > auction.highestBid && amount >= auction.highestBid + auction.tickSize) {
-      onBid(auction.id, amount, 'current_user');
-      setBidAmount('');
-    }
-  };
+    const amount = parseFloat(bidAmount)
 
-  const minBidAmount = auction.highestBid + auction.tickSize;
+    if (amount > minBidAmount) {
+      onBid(auction.address, amount)
+      setBidAmount('')
+    }
+  }
 
   return (
     <div className="bg-white rounded-lg shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
       <div className="p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900 truncate">{auction.title}</h3>
-          <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-            isExpired ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
-          }`}>
+          {/* <h3 className="text-lg font-semibold text-gray-900 truncate">{auction.title}</h3> */}
+          <span
+            className={`px-2 py-1 text-xs font-medium rounded-full ${
+              isExpired ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
+            }`}
+          >
             {isExpired ? 'Ended' : 'Active'}
           </span>
         </div>
-        
-        <p className="text-gray-600 text-sm mb-4 line-clamp-2">{auction.description}</p>
-        
+
         <div className="space-y-3 mb-4">
           <div className="flex items-center justify-between text-sm">
             <span className="text-gray-500">Current Bid</span>
             <span className="font-semibold text-gray-900">{auction.highestBid} SOL</span>
           </div>
-          
+
           <div className="flex items-center justify-between text-sm">
             <span className="text-gray-500">Tick Size</span>
             <span className="text-gray-700">{auction.tickSize} SOL</span>
           </div>
-          
+
           <div className="flex items-center justify-between text-sm">
             <span className="text-gray-500 flex items-center">
               <Clock className="h-3 w-3 mr-1" />
               Time Left
             </span>
-            <span className={`font-medium ${isExpired ? 'text-red-600' : 'text-blue-600'}`}>
-              {timeRemaining}
-            </span>
+            <span className={`font-medium ${isExpired ? 'text-red-600' : 'text-blue-600'}`}>{timeRemaining}</span>
           </div>
 
           {auction.highestBidder && (
@@ -86,17 +103,44 @@ const AuctionCard: React.FC<AuctionCardProps> = ({ auction, onBuyTicket, onBid }
                 <User className="h-3 w-3 mr-1" />
                 Top Bidder
               </span>
-              <span className="text-gray-700 font-mono text-xs">
-                {auction.highestBidder.slice(0, 8)}...
-              </span>
+              <span className="text-gray-700 font-mono text-xs">{auction.highestBidder.slice(0, 8)}...</span>
             </div>
           )}
         </div>
 
         <div className="border-t border-gray-100 pt-4">
+          {isExpired && isHighestBidder && (
+            <button
+              onClick={() => {
+                if (publicKey == undefined) return
+                onSettle(auction.address, auction.nftMint)
+              }}
+              className="w-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center space-x-2 py-2 px-3 rounded-lg font-medium transition-colors mb-3"
+            >
+              <BanknoteArrowUp className="h-4 w-4" />
+              <span>Settle Auction</span>
+            </button>
+          )}
+
+          {isExpired && auction.seller == publicKey?.toString() && (
+            <button
+              onClick={() => {
+                if (publicKey == undefined) return
+                onWithdraw(auction.address, auction.nftMint)
+              }}
+              className="w-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center space-x-2 py-2 px-3 rounded-lg font-medium transition-colors mb-3"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Withdraw Auction</span>
+            </button>
+          )}
+
           {!auction.hasTicket && !isExpired && (
             <button
-              onClick={() => onBuyTicket(auction.id)}
+              onClick={() => {
+                if (publicKey == undefined) return
+                onBuyTicket(auction.address)
+              }}
               className="w-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center space-x-2 py-2 px-3 rounded-lg font-medium transition-colors mb-3"
             >
               <Ticket className="h-4 w-4" />
@@ -110,7 +154,7 @@ const AuctionCard: React.FC<AuctionCardProps> = ({ auction, onBuyTicket, onBid }
                 <Ticket className="h-4 w-4 mr-2" />
                 <span>Ticket purchased - You can bid!</span>
               </div>
-              
+
               <div className="flex space-x-2">
                 <input
                   type="number"
@@ -141,7 +185,7 @@ const AuctionCard: React.FC<AuctionCardProps> = ({ auction, onBuyTicket, onBid }
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default AuctionCard;
+export default AuctionCard

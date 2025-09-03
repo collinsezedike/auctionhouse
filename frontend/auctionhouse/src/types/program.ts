@@ -8,7 +8,7 @@ export type AuctionProgram = {
   }
   instructions: [
     {
-      name: 'bid_in_auction'
+      name: 'bidInAuction'
       discriminator: [125, 170, 211, 11, 233, 127, 127, 249]
       accounts: [
         {
@@ -28,12 +28,12 @@ export type AuctionProgram = {
               {
                 kind: 'account'
                 path: 'auction.mint'
-                account: 'Auction'
+                account: 'auction'
               },
               {
                 kind: 'account'
                 path: 'auction.seller'
-                account: 'Auction'
+                account: 'auction'
               },
             ]
           }
@@ -68,7 +68,7 @@ export type AuctionProgram = {
               {
                 kind: 'account'
                 path: 'house.seed'
-                account: 'House'
+                account: 'house'
               },
             ]
           }
@@ -83,7 +83,7 @@ export type AuctionProgram = {
       ]
     },
     {
-      name: 'buy_ticket'
+      name: 'buyTicket'
       discriminator: [11, 24, 17, 193, 168, 116, 164, 169]
       accounts: [
         {
@@ -102,12 +102,12 @@ export type AuctionProgram = {
               {
                 kind: 'account'
                 path: 'auction.mint'
-                account: 'Auction'
+                account: 'auction'
               },
               {
                 kind: 'account'
                 path: 'auction.seller'
-                account: 'Auction'
+                account: 'auction'
               },
             ]
           }
@@ -143,7 +143,7 @@ export type AuctionProgram = {
               {
                 kind: 'account'
                 path: 'house.seed'
-                account: 'House'
+                account: 'house'
               },
             ]
           }
@@ -166,14 +166,14 @@ export type AuctionProgram = {
           }
         },
         {
-          name: 'system_program'
+          name: 'systemProgram'
           address: '11111111111111111111111111111111'
         },
       ]
       args: []
     },
     {
-      name: 'initialize_auction'
+      name: 'initializeAuction'
       discriminator: [37, 10, 117, 197, 208, 88, 117, 62]
       accounts: [
         {
@@ -182,10 +182,10 @@ export type AuctionProgram = {
           signer: true
         },
         {
-          name: 'nft_mint'
+          name: 'nftMint'
         },
         {
-          name: 'seller_nft_ata'
+          name: 'sellerNftAta'
           writable: true
           pda: {
             seeds: [
@@ -195,11 +195,11 @@ export type AuctionProgram = {
               },
               {
                 kind: 'account'
-                path: 'token_program'
+                path: 'tokenProgram'
               },
               {
                 kind: 'account'
-                path: 'nft_mint'
+                path: 'nftMint'
               },
             ]
             program: {
@@ -252,7 +252,7 @@ export type AuctionProgram = {
               },
               {
                 kind: 'account'
-                path: 'nft_mint'
+                path: 'nftMint'
               },
               {
                 kind: 'account'
@@ -268,15 +268,15 @@ export type AuctionProgram = {
             seeds: [
               {
                 kind: 'account'
-                path: 'house'
+                path: 'auction'
               },
               {
                 kind: 'account'
-                path: 'token_program'
+                path: 'tokenProgram'
               },
               {
                 kind: 'account'
-                path: 'nft_mint'
+                path: 'nftMint'
               },
             ]
             program: {
@@ -329,41 +329,41 @@ export type AuctionProgram = {
               {
                 kind: 'account'
                 path: 'house.seed'
-                account: 'House'
+                account: 'house'
               },
             ]
           }
         },
         {
-          name: 'associated_token_program'
+          name: 'associatedTokenProgram'
           address: 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'
         },
         {
-          name: 'token_program'
+          name: 'tokenProgram'
           address: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
         },
         {
-          name: 'system_program'
+          name: 'systemProgram'
           address: '11111111111111111111111111111111'
         },
       ]
       args: [
         {
-          name: 'opening_bid'
+          name: 'openingBid'
           type: 'u64'
         },
         {
-          name: 'tick_size'
+          name: 'tickSize'
           type: 'u64'
         },
       ]
     },
     {
-      name: 'initialize_house'
+      name: 'initializeHouse'
       discriminator: [180, 46, 86, 125, 135, 107, 214, 28]
       accounts: [
         {
-          name: 'house_master'
+          name: 'houseMaster'
           writable: true
           signer: true
         },
@@ -399,7 +399,7 @@ export type AuctionProgram = {
           }
         },
         {
-          name: 'system_program'
+          name: 'systemProgram'
           address: '11111111111111111111111111111111'
         },
       ]
@@ -409,21 +409,21 @@ export type AuctionProgram = {
           type: 'u64'
         },
         {
-          name: 'ticket_price'
+          name: 'ticketPrice'
           type: 'u64'
         },
         {
-          name: 'gratuity_pct'
+          name: 'gratuityPct'
           type: 'u16'
         },
         {
-          name: 'auction_duration'
+          name: 'auctionDuration'
           type: 'i64'
         },
       ]
     },
     {
-      name: 'settle_auction'
+      name: 'settleAuction'
       discriminator: [246, 196, 183, 98, 222, 139, 46, 133]
       accounts: [
         {
@@ -456,10 +456,10 @@ export type AuctionProgram = {
           }
         },
         {
-          name: 'nft_mint'
+          name: 'nftMint'
         },
         {
-          name: 'buyer_nft_ata'
+          name: 'buyerNftAta'
           writable: true
           pda: {
             seeds: [
@@ -469,11 +469,11 @@ export type AuctionProgram = {
               },
               {
                 kind: 'account'
-                path: 'token_program'
+                path: 'tokenProgram'
               },
               {
                 kind: 'account'
-                path: 'nft_mint'
+                path: 'nftMint'
               },
             ]
             program: {
@@ -526,7 +526,7 @@ export type AuctionProgram = {
               },
               {
                 kind: 'account'
-                path: 'nft_mint'
+                path: 'nftMint'
               },
               {
                 kind: 'account'
@@ -542,15 +542,15 @@ export type AuctionProgram = {
             seeds: [
               {
                 kind: 'account'
-                path: 'house'
+                path: 'auction'
               },
               {
                 kind: 'account'
-                path: 'token_program'
+                path: 'tokenProgram'
               },
               {
                 kind: 'account'
-                path: 'nft_mint'
+                path: 'nftMint'
               },
             ]
             program: {
@@ -603,13 +603,14 @@ export type AuctionProgram = {
               {
                 kind: 'account'
                 path: 'house.seed'
-                account: 'House'
+                account: 'house'
               },
             ]
           }
         },
         {
           name: 'treasury'
+          writable: true
           pda: {
             seeds: [
               {
@@ -624,22 +625,22 @@ export type AuctionProgram = {
           }
         },
         {
-          name: 'associated_token_program'
+          name: 'associatedTokenProgram'
           address: 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'
         },
         {
-          name: 'token_program'
+          name: 'tokenProgram'
           address: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
         },
         {
-          name: 'system_program'
+          name: 'systemProgram'
           address: '11111111111111111111111111111111'
         },
       ]
       args: []
     },
     {
-      name: 'withdraw_auction'
+      name: 'withdrawAuction'
       discriminator: [28, 62, 212, 145, 245, 168, 252, 26]
       accounts: [
         {
@@ -648,10 +649,10 @@ export type AuctionProgram = {
           signer: true
         },
         {
-          name: 'nft_mint'
+          name: 'nftMint'
         },
         {
-          name: 'seller_nft_ata'
+          name: 'sellerNftAta'
           writable: true
           pda: {
             seeds: [
@@ -661,11 +662,11 @@ export type AuctionProgram = {
               },
               {
                 kind: 'account'
-                path: 'token_program'
+                path: 'tokenProgram'
               },
               {
                 kind: 'account'
-                path: 'nft_mint'
+                path: 'nftMint'
               },
             ]
             program: {
@@ -718,7 +719,7 @@ export type AuctionProgram = {
               },
               {
                 kind: 'account'
-                path: 'nft_mint'
+                path: 'nftMint'
               },
               {
                 kind: 'account'
@@ -734,15 +735,15 @@ export type AuctionProgram = {
             seeds: [
               {
                 kind: 'account'
-                path: 'house'
+                path: 'auction'
               },
               {
                 kind: 'account'
-                path: 'token_program'
+                path: 'tokenProgram'
               },
               {
                 kind: 'account'
-                path: 'nft_mint'
+                path: 'nftMint'
               },
             ]
             program: {
@@ -795,13 +796,14 @@ export type AuctionProgram = {
               {
                 kind: 'account'
                 path: 'house.seed'
-                account: 'House'
+                account: 'house'
               },
             ]
           }
         },
         {
           name: 'treasury'
+          writable: true
           pda: {
             seeds: [
               {
@@ -816,15 +818,15 @@ export type AuctionProgram = {
           }
         },
         {
-          name: 'associated_token_program'
+          name: 'associatedTokenProgram'
           address: 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'
         },
         {
-          name: 'token_program'
+          name: 'tokenProgram'
           address: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
         },
         {
-          name: 'system_program'
+          name: 'systemProgram'
           address: '11111111111111111111111111111111'
         },
       ]
@@ -833,58 +835,63 @@ export type AuctionProgram = {
   ]
   accounts: [
     {
-      name: 'Auction'
+      name: 'auction'
       discriminator: [218, 94, 247, 242, 126, 233, 131, 81]
     },
     {
-      name: 'House'
+      name: 'house'
       discriminator: [21, 145, 94, 109, 254, 199, 210, 151]
     },
     {
-      name: 'Ticket'
+      name: 'ticket'
       discriminator: [41, 228, 24, 165, 78, 90, 235, 200]
     },
   ]
   errors: [
     {
       code: 6000
-      name: 'InvalidHouse'
+      name: 'invalidHouse'
       msg: 'Invalid house account provided'
     },
     {
       code: 6001
-      name: 'BidBelowStartingBid'
-      msg: "Bid amount is below the auction's starting bid"
+      name: 'auctionSoldOut'
+      msg: 'Maximum number of auction tickets sold already'
     },
     {
       code: 6002
-      name: 'BidIncrementTooSmall'
-      msg: 'Bid amount does not meet the minimum tick size increment'
+      name: 'bidBelowStartingBid'
+      msg: "Bid amount is below the auction's starting bid"
     },
     {
       code: 6003
-      name: 'AuctionEnded'
-      msg: 'The auction has already ended'
+      name: 'bidIncrementTooSmall'
+      msg: 'Bid amount does not meet the minimum tick size increment'
     },
     {
       code: 6004
-      name: 'AuctionNotEnded'
-      msg: 'The auction has not ended'
+      name: 'auctionEnded'
+      msg: 'The auction has already ended'
     },
     {
       code: 6005
-      name: 'NotHighestBidder'
-      msg: 'Only the highest bidder can settle this auction'
+      name: 'auctionNotEnded'
+      msg: 'The auction has not ended'
     },
     {
       code: 6006
-      name: 'AuctionHasBids'
+      name: 'notHighestBidder'
+      msg: 'Only the highest bidder can settle this auction'
+    },
+    {
+      code: 6007
+      name: 'auctionHasBids'
       msg: 'Cannot withdraw an auction that already has active bids'
     },
   ]
   types: [
     {
-      name: 'Auction'
+      name: 'auction'
       type: {
         kind: 'struct'
         fields: [
@@ -893,15 +900,19 @@ export type AuctionProgram = {
             type: 'u8'
           },
           {
-            name: 'opening_bid'
+            name: 'openingBid'
             type: 'u64'
           },
           {
-            name: 'tick_size'
+            name: 'ticketsSold'
             type: 'u64'
           },
           {
-            name: 'created_at'
+            name: 'tickSize'
+            type: 'u64'
+          },
+          {
+            name: 'createdAt'
             type: 'i64'
           },
           {
@@ -917,13 +928,13 @@ export type AuctionProgram = {
             type: 'pubkey'
           },
           {
-            name: 'highest_bid'
+            name: 'highestBid'
             type: {
               option: 'u64'
             }
           },
           {
-            name: 'highest_bidder'
+            name: 'highestBidder'
             type: {
               option: 'pubkey'
             }
@@ -932,7 +943,7 @@ export type AuctionProgram = {
       }
     },
     {
-      name: 'House'
+      name: 'house'
       type: {
         kind: 'struct'
         fields: [
@@ -941,19 +952,19 @@ export type AuctionProgram = {
             type: 'u8'
           },
           {
-            name: 'treasury_bump'
+            name: 'treasuryBump'
             type: 'u8'
           },
           {
-            name: 'gratuity_pct'
+            name: 'gratuityPct'
             type: 'u16'
           },
           {
-            name: 'auction_duration'
+            name: 'auctionDuration'
             type: 'i64'
           },
           {
-            name: 'ticket_price'
+            name: 'ticketPrice'
             type: 'u64'
           },
           {
@@ -964,7 +975,7 @@ export type AuctionProgram = {
       }
     },
     {
-      name: 'Ticket'
+      name: 'ticket'
       type: {
         kind: 'struct'
         fields: [
@@ -986,14 +997,14 @@ export type AuctionProgram = {
   ]
   constants: [
     {
-      name: 'HOUSE_SEED'
+      name: 'houseSeed'
       type: 'bytes'
       value: '[104, 111, 117, 115, 101]'
     },
   ]
 }
 
-export const IDL: AuctionProgram = {
+export const IDL = {
   address: '8hTgE2LhjDmj7zyRDy3snJyipeBtX6HWztodZPSAxGhc',
   metadata: {
     name: 'auction',

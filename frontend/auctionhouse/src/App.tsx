@@ -1,107 +1,253 @@
-import { useState, useEffect } from 'react';
-import Navigation from './components/Navigation';
-import AuctionsList from './components/AuctionsList';
-import InitializeAuctionForm from './components/InitializeAuctionForm';
-import { Auction, AuctionStatus } from './types/auction';
+import { useState, useEffect } from 'react'
+import { useWalletModal } from '@solana/wallet-adapter-react-ui'
+import { useWallet } from '@solana/wallet-adapter-react'
+
+import Navigation from './components/Navigation'
+import AuctionsList from './components/AuctionsList'
+import InitializeAuctionForm from './components/InitializeAuctionForm'
+import { useProgram } from './components/hooks/useProgram'
+
+import { Auction, AuctionStatus } from './types/auction'
+
+import { getAllAuctionAccounts, getHouseAccountData, hasAuctionTicket } from './lib/helpers'
+import { bidInAuction, buyTicket, initializeAuction, settleAuction, withdrawAuction } from './lib/instructions'
 
 function App() {
-  const [currentPage, setCurrentPage] = useState<'auctions' | 'initialize'>('auctions');
-  const [auctions, setAuctions] = useState<Auction[]>([]);
+  const [currentPage, setCurrentPage] = useState<'auctions' | 'initialize'>('auctions')
 
-  // Mock data initialization
+  const [auctions, setAuctions] = useState<Auction[]>([])
+
+  const { connection, userPublicKey } = useProgram()
+  const { signTransaction } = useWallet()
+
+  const { setVisible } = useWalletModal()
+
   useEffect(() => {
-    const mockAuctions: Auction[] = [
-      {
-        id: '1',
-        nftMint: 'NFT123456789',
-        seller: 'seller1_address',
-        openingBid: 1,
-        tickSize: 0.5,
-        highestBid: 1.5,
-        endTime: Date.now() + 300000, // 5 minutes from now
-        status: AuctionStatus.ACTIVE,
-        ticketPrice: 0.001,
-        hasTicket: false,
-        highestBidder: 'bidder1_address',
-        title: 'Digital Art #001',
-        description: 'Unique digital artwork'
-      },
-      {
-        id: '2', 
-        nftMint: 'NFT987654321',
-        seller: 'seller2_address',
-        openingBid: 2,
-        tickSize: 0.1,
-        highestBid: 2,
-        endTime: Date.now() + 600000, // 10 minutes from now
-        status: AuctionStatus.ACTIVE,
-        ticketPrice: 0.002,
-        hasTicket: false,
-        highestBidder: null,
-        title: 'Collectible Token #042',
-        description: 'Rare collectible NFT'
-      }
-    ];
-    setAuctions(mockAuctions);
-  }, []);
+    const getAllAuctions = async () => {
+      const auctionAccounts = await getAllAuctionAccounts()
+      const { auctionDuration, ticketPrice } = await getHouseAccountData()
 
-  const handleInitializeAuction = (auctionData: Omit<Auction, 'id' | 'highestBid' | 'status' | 'hasTicket' | 'highestBidder'>) => {
+      const auctions = await Promise.all(
+        auctionAccounts.map(async ({ publicKey, account }) => {
+          return {
+            address: publicKey.toBase58(),
+            openingBid: account.openingBid.toNumber(),
+            ticketsSold: account.ticketsSold.toNumber(),
+            tickSize: account.tickSize.toNumber(),
+            nftMint: account.mint.toBase58(),
+            seller: account.seller.toBase58(),
+            highestBid: account.highestBid ? account.highestBid.toNumber() : null,
+            highestBidder: account.highestBidder ? account.highestBidder.toBase58() : null,
+            endTime: account.createdAt.toNumber() + auctionDuration.toNumber(),
+            status: 'ACTIVE' as AuctionStatus,
+            ticketPrice: ticketPrice.toNumber(),
+            hasTicket: !userPublicKey ? false : await hasAuctionTicket(publicKey, userPublicKey),
+          }
+        }),
+      )
+
+      // const mockAuctions: Auction[] = [
+      //   {
+      //     address: '1stAuctionPublicKey',
+      //     nftMint: 'NFT123456789',
+      //     openingBid: 1,
+      //     tickSize: 0.5,
+      //     highestBid: 1.5,
+      //     endTime: Date.now() + 30000, // 30 seconds from now
+      //     status: AuctionStatus.ACTIVE,
+      //     ticketPrice: 0.001,
+      //     hasTicket: false,
+      //     highestBidder: null,
+      //     seller: 'HpFMzpA7rFfCxxtC8FPjPRkdaxLRMVRMJVwAw1nHT3rV',
+      //     ticketsSold: 0,
+      //   },
+      //   {
+      //     address: '2ndAuctionPublicKey',
+      //     nftMint: 'NFT987654321',
+      //     openingBid: 2,
+      //     tickSize: 0.1,
+      //     highestBid: 2,
+      //     endTime: Date.now() + 60000, // 1 minutes from now
+      //     status: AuctionStatus.ACTIVE,
+      //     ticketPrice: 0.002,
+      //     hasTicket: false,
+      //     highestBidder: null,
+      //     seller: 'seller_address',
+      //     ticketsSold: 0,
+      //   },
+      // ]
+
+      setAuctions(auctions)
+      // // auctions.push(...mockAuctions)
+      // // setAuctions(auctions)
+      // setAuctions(mockAuctions)
+    }
+
+    getAllAuctions()
+  }, [])
+
+  const handleInitializeAuction = async (auctionData: any) => {
+    if (!userPublicKey) {
+      setVisible(true)
+      return
+    }
+
+    const { tx, auctionAddress } = await initializeAuction(
+      auctionData.nftMint,
+      userPublicKey.toString(),
+      auctionData.openingBid,
+      auctionData.tickSize,
+    )
+    tx.recentBlockhash = (await connection.getLatestBlockhash()).blockhash
+    tx.feePayer = userPublicKey
+
+    // Wallet signs and sends
+    if (!signTransaction) {
+      alert('Wallet does not support signing transactions!')
+      return
+    }
+    const signedTx = await signTransaction(tx)
+    await connection.sendRawTransaction(signedTx.serialize())
+
+    const { ticketPrice, auctionDuration } = await getHouseAccountData()
+
     const newAuction: Auction = {
       ...auctionData,
-      id: Date.now().toString(),
-      highestBid: auctionData.openingBid,
+      address: auctionAddress,
+      highestBid: 0,
       status: AuctionStatus.ACTIVE,
       hasTicket: false,
-      highestBidder: null
-    };
-    
-    setAuctions(prev => [newAuction, ...prev]);
-    setCurrentPage('auctions');
-  };
+      highestBidder: null,
+      endTime: Date.now() + auctionDuration.toNumber(),
+      nftMint: auctionData.nftMint,
+      ticketPrice: ticketPrice.toNumber(),
+      openingBid: 12,
+      tickSize: 12,
+    }
 
-  const handleBuyTicket = (auctionId: string) => {
-    setAuctions(prev => 
-      prev.map(auction => 
-        auction.id === auctionId 
-          ? { ...auction, hasTicket: true }
-          : auction
-      )
-    );
-  };
+    setAuctions((prev) => [newAuction, ...prev])
+    setCurrentPage('auctions')
+  }
 
-  const handleBid = (auctionId: string, bidAmount: number, bidder: string) => {
-    setAuctions(prev => 
-      prev.map(auction => 
-        auction.id === auctionId 
-          ? { ...auction, highestBid: bidAmount, highestBidder: bidder }
-          : auction
-      )
-    );
-  };
+  const handleBuyTicket = async (auctionAddress: string) => {
+    if (!userPublicKey) {
+      setVisible(true)
+      return
+    }
+
+    const { tx } = await buyTicket(auctionAddress, userPublicKey.toString())
+    tx.recentBlockhash = (await connection.getLatestBlockhash()).blockhash
+    tx.feePayer = userPublicKey
+
+    if (!signTransaction) {
+      alert('Wallet does not support signing transactions!')
+      return
+    }
+
+    const signedTx = await signTransaction(tx)
+    await connection.sendRawTransaction(signedTx.serialize())
+
+    setAuctions((prev) =>
+      prev.map((auction) => (auction.address === auctionAddress ? { ...auction, hasTicket: true } : auction)),
+    )
+  }
+
+  const handleBid = async (auctionAddress: string, bidAmount: number) => {
+    if (!userPublicKey) {
+      setVisible(true)
+      return
+    }
+
+    const { tx } = await bidInAuction(auctionAddress, userPublicKey.toString(), bidAmount)
+    tx.recentBlockhash = (await connection.getLatestBlockhash()).blockhash
+    tx.feePayer = userPublicKey
+
+    if (!signTransaction) {
+      alert('Wallet does not support signing transactions!')
+      return
+    }
+
+    const signedTx = await signTransaction(tx)
+    await connection.sendRawTransaction(signedTx.serialize())
+
+    setAuctions((prev) =>
+      prev.map((auction) =>
+        auction.address === auctionAddress
+          ? { ...auction, highestBid: bidAmount, highestBidder: userPublicKey.toString() }
+          : auction,
+      ),
+    )
+  }
+
+  const handleSettleAuction = async (auctionAddress: string, nftMint: string) => {
+    if (!userPublicKey) {
+      setVisible(true)
+      return
+    }
+
+    const { tx } = await settleAuction(auctionAddress, nftMint, userPublicKey.toString())
+    tx.recentBlockhash = (await connection.getLatestBlockhash()).blockhash
+    tx.feePayer = userPublicKey
+
+    if (!signTransaction) {
+      alert('Wallet does not support signing transactions!')
+      return
+    }
+
+    const signedTx = await signTransaction(tx)
+    await connection.sendRawTransaction(signedTx.serialize())
+
+    setAuctions((prev) =>
+      prev.map((auction) =>
+        auction.address === auctionAddress ? { ...auction, status: AuctionStatus.SETTLED } : auction,
+      ),
+    )
+  }
+
+  const handleWithdrawAuction = async (auctionAddress: string, nftMint: string) => {
+    if (!userPublicKey) {
+      setVisible(true)
+      return
+    }
+
+    const { tx } = await withdrawAuction(auctionAddress, nftMint, userPublicKey.toString())
+    tx.recentBlockhash = (await connection.getLatestBlockhash()).blockhash
+    tx.feePayer = userPublicKey
+
+    if (!signTransaction) {
+      alert('Wallet does not support signing transactions!')
+      return
+    }
+
+    const signedTx = await signTransaction(tx)
+    await connection.sendRawTransaction(signedTx.serialize())
+
+    setAuctions((prev) =>
+      prev.map((auction) =>
+        auction.address === auctionAddress ? { ...auction, status: AuctionStatus.WITHDRAWN } : auction,
+      ),
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navigation 
-        currentPage={currentPage}
-        onNavigate={setCurrentPage}
-      />
-      
+      <Navigation currentPage={currentPage} onNavigate={setCurrentPage} />
+
       <main className="container mx-auto px-4 py-8">
         {currentPage === 'auctions' ? (
-          <AuctionsList 
+          <AuctionsList
             auctions={auctions}
             onBuyTicket={handleBuyTicket}
             onBid={handleBid}
+            onSettle={handleSettleAuction}
+            onWithdraw={handleWithdrawAuction}
           />
         ) : (
-          <InitializeAuctionForm 
-            onSubmit={handleInitializeAuction}
-            onCancel={() => setCurrentPage('auctions')}
-          />
+          <InitializeAuctionForm onSubmit={handleInitializeAuction} onCancel={() => setCurrentPage('auctions')} />
         )}
       </main>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
