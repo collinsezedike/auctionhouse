@@ -38,7 +38,8 @@ export async function isUserHighestBidder(auction: string, user: string): Promis
   const userPubKey = new PublicKey(user)
   const userTicket = getTicketAddress(auctionPubKey, userPubKey)
   const auctionAccountData = await program.account.auction.fetch(auctionPubKey)
-  return auctionAccountData.highestBidder == userTicket
+  if (!auctionAccountData.highestBidder) return false
+  return auctionAccountData.highestBidder.toString() === userTicket.toString()
 }
 
 export function getAuctionAddress(nftMint: PublicKey, seller: PublicKey): PublicKey {

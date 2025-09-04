@@ -109,30 +109,32 @@ const AuctionCard: React.FC<AuctionCardProps> = ({ auction, onBuyTicket, onBid, 
         </div>
 
         <div className="border-t border-gray-100 pt-4">
-          {isExpired && isHighestBidder && (
-            <button
-              onClick={() => {
-                if (publicKey == undefined) return
-                onSettle(auction.address, auction.nftMint)
-              }}
-              className="w-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center space-x-2 py-2 px-3 rounded-lg font-medium transition-colors mb-3"
-            >
-              <BanknoteArrowUp className="h-4 w-4" />
-              <span>Settle Auction</span>
-            </button>
-          )}
-
-          {isExpired && auction.seller == publicKey?.toString() && (
-            <button
-              onClick={() => {
-                if (publicKey == undefined) return
-                onWithdraw(auction.address, auction.nftMint)
-              }}
-              className="w-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center space-x-2 py-2 px-3 rounded-lg font-medium transition-colors mb-3"
-            >
-              <RotateCcw className="h-4 w-4" />
-              <span>Withdraw Auction</span>
-            </button>
+          {isExpired && (
+            <>
+              {isHighestBidder ? (
+                <button
+                  onClick={() => {
+                    if (!publicKey) return
+                    onSettle(auction.address, auction.nftMint)
+                  }}
+                  className="w-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center space-x-2 py-2 px-3 rounded-lg font-medium transition-colors mb-3"
+                >
+                  <BanknoteArrowUp className="h-4 w-4" />
+                  <span>Settle Auction</span>
+                </button>
+              ) : auction.seller === publicKey?.toString() ? (
+                <button
+                  onClick={() => {
+                    if (!publicKey) return
+                    onWithdraw(auction.address, auction.nftMint)
+                  }}
+                  className="w-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center space-x-2 py-2 px-3 rounded-lg font-medium transition-colors mb-3"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  <span>Withdraw Auction</span>
+                </button>
+              ) : null}
+            </>
           )}
 
           {!auction.hasTicket && !isExpired && (
