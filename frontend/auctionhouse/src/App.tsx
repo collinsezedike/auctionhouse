@@ -32,14 +32,14 @@ function App() {
         auctionAccounts.map(async ({ publicKey, account }) => {
           return {
             address: publicKey.toBase58(),
-            openingBid: account.openingBid.toNumber(),
             ticketsSold: account.ticketsSold.toNumber(),
-            tickSize: account.tickSize.toNumber(),
+            openingBid: account.openingBid.toNumber() / LAMPORTS_PER_SOL,
+            tickSize: account.tickSize.toNumber() / LAMPORTS_PER_SOL,
             nftMint: account.mint.toBase58(),
             seller: account.seller.toBase58(),
             highestBid: account.highestBid ? account.highestBid.toNumber() : null,
             highestBidder: account.highestBidder ? account.highestBidder.toBase58() : null,
-            endTime: (account.createdAt.toNumber() + auctionDuration.toNumber()) * 1000 - Date.now(),
+            endTime: (account.createdAt.toNumber() + auctionDuration.toNumber()) * 1000,
             status: 'ACTIVE' as AuctionStatus,
             ticketPrice: ticketPrice.toNumber() / LAMPORTS_PER_SOL,
             hasTicket: !userPublicKey ? false : await hasAuctionTicket(publicKey, userPublicKey),
